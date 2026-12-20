@@ -10,7 +10,7 @@ export function OpticTransition() {
     >
       {/* Overlay de flare reactivo a --flare-intensity (escrito por CrystalScene) */}
       <div
-        className="fixed inset-0 z-[85] pointer-events-none transition-opacity duration-700"
+        className="fixed inset-0 z-[20] pointer-events-none transition-opacity duration-700"
         style={{
           opacity: '1',
           background: `radial-gradient(600px 600px at 50% 50%, rgba(86, 182, 255, calc(var(--flare-intensity, 0) * 0.35)), rgba(255, 255, 255, calc(var(--flare-intensity, 0) * 0.15)), transparent 70%)`,
@@ -20,7 +20,7 @@ export function OpticTransition() {
       />
       {/* Aberración cromática sutil vinculada al flare */}
       <div
-        className="fixed inset-0 z-[84] pointer-events-none transition-opacity duration-700"
+        className="fixed inset-0 z-[19] pointer-events-none transition-opacity duration-700"
         style={{
           opacity: '1',
           background: `linear-gradient(135deg, rgba(255,79,154, calc(var(--flare-intensity, 0) * 0.08)) 0%, rgba(86, 182, 255, calc(var(--flare-intensity, 0) * 0.08)) 100%)`,

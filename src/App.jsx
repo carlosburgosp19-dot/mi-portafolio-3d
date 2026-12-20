@@ -9,6 +9,7 @@ import { ServicesSection } from './components/ServicesSection'
 import { ProjectsSection } from './components/ProjectsSection'
 import { ContactSection } from './components/ContactSection'
 import { CrystalScene } from './components/CrystalScene'
+import { ErrorBoundary } from './components/ErrorBoundary'
 
 export default function App() {
   return (
@@ -22,10 +23,12 @@ export default function App() {
 
       <main className="relative z-10 min-h-[100svh] bg-bg-main">
         <Hero />
-        <CrystalScene
-          className="h-[60svh] w-full"
-          sectionIds={['inicio', 'enfoque', 'manifiesto', 'servicios']}
-        />
+        <ErrorBoundary>
+          <CrystalScene
+            className="h-[60svh] w-full"
+            sectionIds={['inicio', 'enfoque', 'manifiesto', 'servicios']}
+          />
+        </ErrorBoundary>
         <AdnSection />
         <OpticTransition />
         <ServicesSection />

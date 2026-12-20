@@ -6,7 +6,7 @@
 export function FilmGrain() {
   return (
     <svg
-      className="fixed inset-0 w-full h-full pointer-events-none opacity-4 z-[60] mix-blend-overlay"
+      className="fixed inset-0 w-full h-full pointer-events-none opacity-4 -z-5 mix-blend-overlay"
       preserveAspectRatio="none"
       aria-hidden="true"
     >

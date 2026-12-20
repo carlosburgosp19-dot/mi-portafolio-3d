@@ -65,19 +65,27 @@ export function ContactSection() {
             >
               {CONTACT_BLOCK.email}
             </a>
+            <a
+              href={CONTACT_BLOCK.phoneHref}
+              className="underline underline-offset-2 hover:text-text-main transition-colors mb-2 block"
+            >
+              {CONTACT_BLOCK.phone}
+            </a>
             <div className="flex gap-4 mt-4">
               {SOCIAL.map((s) => (
                 <a
                   key={s.label}
                   href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-text-secondary/60 hover:text-text-main transition-colors"
                 >
-                  {s.label}
+                  {s.text || s.label}
                 </a>
               ))}
             </div>
             <p className="text-[10px] uppercase tracking-widest text-text-secondary/40 mt-8">
-              © 2026 TU_MARCA+. Todos los derechos reservados.
+              © 2026 TU MARCA. Todos los derechos reservados.
             </p>
           </div>
         </div>

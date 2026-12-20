@@ -1,4 +1,4 @@
-export const BRAND = 'TU_MARCA+'
+export const BRAND = 'TU MARCA'
 
 export const NAV_LINKS = [
   { label: 'SERVICIOS', href: '#servicios' },
@@ -60,7 +60,7 @@ export const PROJECTS = [
       'Sistema para puntos de venta que funciona sin conexión y se sincroniza al recuperar cobertura.',
   },
   {
-    title: 'Pedido Ya',
+    title: 'Catálogo Web Multitienda',
     role: 'Catálogo web multitienda',
     stack: 'Pedidos por WhatsApp y modo claro/oscuro',
     description:
@@ -94,9 +94,7 @@ export const CAPABILITIES = [
 ]
 
 export const SOCIAL = [
-  { label: 'Instagram', href: '#' },
-  { label: 'LinkedIn', href: '#' },
-  { label: 'Correo', href: 'mailto:hola@tu-marca.example' },
+  { label: 'Instagram', href: 'https://www.instagram.com/c_burgos19/', text: '@c_burgos19' },
 ]
 
 export const ABOUT = [
@@ -120,6 +118,8 @@ export const CONTACT_BLOCK = {
   text:
     'Si tienes un proyecto en mente, hablemos. Escríbeme por WhatsApp o por correo y armamos algo juntos.',
   cta: 'Escribir por WhatsApp',
-  ctaHref: 'https://wa.me/5491122334455',
-  email: 'hola@tu-marca.example',
+  ctaHref: 'https://wa.me/573227228622',
+  email: 'carlosburgosp19@gmail.com',
+  phone: '+57 3227228622',
+  phoneHref: 'tel:+573227228622',
 }

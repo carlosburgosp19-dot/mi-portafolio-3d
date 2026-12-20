@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { useLenis } from '../hooks/useSmoothScroll'
-import { NAV_LINKS, CONTACT } from '../data/content'
+import { BRAND, NAV_LINKS, CONTACT } from '../data/content'
 
 export function Navbar() {
   const [open, setOpen] = useState(false)
@@ -28,9 +28,14 @@ export function Navbar() {
     (href, event) => {
       if (event) event.preventDefault()
       setOpen(false)
-      if (!lenis) return
       const target = href === '#' ? null : document.querySelector(href)
-      lenis.scrollTo(target ?? 0, { offset: -80, duration: 1.4 })
+      if (lenis) {
+        lenis.scrollTo(target ?? 0, { offset: -80, duration: 1.4 })
+      } else if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
     },
     [lenis],
   )
@@ -46,7 +51,7 @@ export function Navbar() {
   }
 
   return (
-    <nav className="fixed inset-x-0 top-0 z-[70]">
+    <nav className="fixed top-0 left-0 right-0 z-50">
       <div
         className={`transition-colors duration-300 ease-out border-b ${
           scrolled
@@ -57,13 +62,12 @@ export function Navbar() {
         <div className="mx-auto max-w-[1440px] px-6 h-16 flex items-center justify-between">
           <button
             onClick={(e) => goTo('#', e)}
-            className="flex items-center gap-1.5 p-2 hover:opacity-70 transition-opacity focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/50 rounded-sm"
+            className="flex items-center gap-2 p-2 hover:opacity-70 transition-opacity focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/50 rounded-sm"
             aria-label="Inicio"
           >
             <span className="text-[1.05rem] font-semibold text-text-main tracking-tight">
-              TU_MARCA
+              {BRAND}
             </span>
-            <span className="text-text-secondary">+</span>
           </button>
 
           <div className="hidden md:flex items-center gap-6">
@@ -99,7 +103,7 @@ export function Navbar() {
 
       {open && (
         <div
-          className="fixed inset-x-0 top-16 bottom-0 z-[70] bg-[rgba(10,10,12,0.94)] backdrop-blur-md border-b border-border-fine/40 flex flex-col items-center justify-center gap-10 text-xs uppercase tracking-widest text-text-secondary md:hidden"
+          className="fixed inset-x-0 top-16 bottom-0 z-[40] bg-[rgba(10,10,12,0.94)] backdrop-blur-md border-b border-border-fine/40 flex flex-col items-center justify-center gap-10 text-xs uppercase tracking-widest text-text-secondary md:hidden"
           role="menu"
           aria-label="Navegación principal"
         >
