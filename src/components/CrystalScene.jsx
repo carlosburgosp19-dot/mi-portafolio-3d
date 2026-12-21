@@ -1,104 +1,377 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { useSectionProgress } from '../hooks/useSectionProgress'
 
-/**
- * CrystalScene — escena 3D óptica/prisma con Three.js vanilla (sin R3F).
- * Canvas fixed, trasparente, detrás de la tipografía (z-[1]).
- * Coreografía sincronizada con las alturas REALES de las secciones.
- *
- * Fases (basadas en progress global 0-1 a través de las secciones rastreadas):
- *   Fase 1 (0.00 - 0.25): Hero      — bloque en L, lado derecho, rotación lenta
- *   Fase 2 (0.25 - 0.45): ADN       — desmontaje en hélice centro-derecha
- *   Fase 3 (0.45 - 0.62): Transición— zoom al borde biselado + flare cromático breve
- *   Fase 4 (0.62 - 1.00): Servicios — 1 cubo iridiscente centro-inferior, los demás se alejan
- */
-export function CrystalScene({
-  className = '',
-  sectionIds = ['inicio', 'enfoque', 'manifiesto', 'servicios'],
-}) {
-  const canvasRef = useRef(null)
+const L_SHAPE_OFFSETS = [
+  [-0.56, 0.56, -0.2],
+  [-0.56, -0.56, -0.2],
+  [0.56, -0.56, -0.2],
+  [0.56, -0.56, 0.92],
+]
+
+const HELIX_OFFSETS = [
+  [1.05, 0.95, -0.6],
+  [-0.95, 0.35, 0.25],
+  [0.6, -0.75, 0.85],
+  [-1.15, -0.25, -0.55],
+]
+
+const DISPERSE_OFFSETS = [
+  [0, 0, 0],
+  [3.6, -1.8, -3.2],
+  [-3.8, -1.2, -3.6],
+  [2.8, 2.2, -4.0],
+]
+
+const BORDER_COLORS = [0x38bdf8, 0xf43f5e, 0xfbbf24, 0x818cf8]
+
+function CssCrystalFallback({ className = '' }) {
+  const cubes = [
+    { x: '-38px', y: '-38px', z: '0px', border: 'rgba(56,189,248,0.75)', glow: 'rgba(56,189,248,0.22)' },
+    { x: '-38px', y: '38px', z: '0px', border: 'rgba(244,63,94,0.72)', glow: 'rgba(244,63,94,0.20)' },
+    { x: '38px', y: '38px', z: '0px', border: 'rgba(251,191,36,0.70)', glow: 'rgba(251,191,36,0.18)' },
+    { x: '38px', y: '38px', z: '76px', border: 'rgba(129,140,248,0.75)', glow: 'rgba(129,140,248,0.22)' },
+  ]
+  const size = 68
+  const half = size / 2
+  const faces = [
+    `translateZ(${half}px)`,
+    `rotateY(180deg) translateZ(${half}px)`,
+    `rotateY(90deg) translateZ(${half}px)`,
+    `rotateY(-90deg) translateZ(${half}px)`,
+    `rotateX(90deg) translateZ(${half}px)`,
+    `rotateX(-90deg) translateZ(${half}px)`,
+  ]
+
+  return (
+    <div
+      className={`fixed inset-0 z-[1] w-screen h-screen pointer-events-none overflow-hidden ${className}`}
+      aria-hidden="true"
+    >
+      <style>{`
+        @keyframes crystalFloatSpin {
+          0% { transform: rotateX(-20deg) rotateY(-28deg) translateY(0px); }
+          50% { transform: rotateX(-12deg) rotateY(152deg) translateY(-14px); }
+          100% { transform: rotateX(-20deg) rotateY(332deg) translateY(0px); }
+        }
+      `}</style>
+      <div
+        className="absolute left-1/2 bottom-[14%] -translate-x-1/2 md:left-auto md:bottom-auto md:right-[14%] md:top-[42%] md:translate-x-0 md:-translate-y-1/2"
+        style={{ perspective: '1100px' }}
+      >
+        <div
+          style={{
+            position: 'relative',
+            width: `${size}px`,
+            height: `${size}px`,
+            transformStyle: 'preserve-3d',
+            animation: 'crystalFloatSpin 22s linear infinite',
+          }}
+        >
+          {cubes.map((cube, idx) => (
+            <div
+              key={idx}
+              style={{
+                position: 'absolute',
+                inset: 0,
+                transformStyle: 'preserve-3d',
+                transform: `translate3d(${cube.x}, ${cube.y}, ${cube.z})`,
+              }}
+            >
+              {faces.map((transform, fIdx) => (
+                <div
+                  key={fIdx}
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    transform,
+                    borderRadius: '10px',
+                    border: `1.5px solid ${cube.border}`,
+                    background: `linear-gradient(135deg, ${cube.glow} 0%, rgba(16,24,40,0.48) 100%)`,
+                    boxShadow: `inset 0 0 18px ${cube.glow}, 0 0 14px ${cube.glow}`,
+                  }}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function CrystalScene({ className = '' }) {
   const containerRef = useRef(null)
   const rafRef = useRef(null)
-  const groupRef = useRef(null)
   const cubesRef = useRef([])
   const materialsRef = useRef([])
-  const geoRef = useRef(null)
-
+  const edgeMaterialsRef = useRef([])
   const mouseRef = useRef({ x: 0, y: 0 })
   const targetMouseRef = useRef({ x: 0, y: 0 })
-  const isMobileRef = useRef(window.innerWidth < 768)
-  const isFinePointerRef = useRef(window.matchMedia('(pointer: fine)').matches)
-  const prefersReducedRef = useRef(
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
-  const visibilityRef = useRef(!document.hidden)
-
-  const { progress } = useSectionProgress(sectionIds)
-
-  /* --------------------------------------------------------------
-     Curva de flare elegante y breve (~0.8s de recorrido)
-  -------------------------------------------------------------- */
-  const flareIntensity = (() => {
-    if (progress < 0.45 || progress > 0.62) return 0
-    const p = (progress - 0.45) / 0.17
-    return Math.pow(Math.sin(p * Math.PI), 3)
-  })()
+  const [useFallback, setUseFallback] = useState(false)
 
   useEffect(() => {
     const container = containerRef.current
-    const canvas = canvasRef.current
-    if (!container || !canvas) return
+    if (!container) return
 
-    /* ----------------------------------------------------------
-       Fallback si WebGL no está disponible (lanza para que ErrorBoundary
-       renderice el fallback CSS 3D puro)
-    ---------------------------------------------------------- */
-    let webglAvailable = true
-    try {
-      // eslint-disable-next-line no-unused-expressions
-      new THREE.WebGLRenderer({ canvas, alpha: true })
-    } catch {
-      webglAvailable = false
-    }
+    let disposed = false
+    let renderer = null
+    let scene = null
+    let camera = null
+    let pmremGenerator = null
+    let envRenderTarget = null
+    let roomEnvironment = null
+    let group = null
+    let geometry = null
+    let edgesGeo = null
+    let dom = null
 
-    if (!webglAvailable) {
-      console.info(
-        'CrystalScene mode:',
-        'css-fallback',
-        'dims:',
-        container.clientWidth,
-        'x',
-        container.clientHeight,
+    let width = container.clientWidth || window.innerWidth
+    let height = container.clientHeight || window.innerHeight
+    let isFinePointer = window.matchMedia('(pointer: fine)').matches
+    let prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let isVisible = !document.hidden
+    let isContextLost = false
+
+    const targetCamPos = new THREE.Vector3(0, 0, 7.2)
+    const targetLookAt = new THREE.Vector3(0, 0, 0)
+    const currentLookAt = new THREE.Vector3(0, 0, 0)
+    const targetGroupPos = new THREE.Vector3(0, 0, 0)
+    const targetMeshPos = new THREE.Vector3(0, 0, 0)
+    const startTime = performance.now()
+
+    const animate = () => {
+      if (disposed || isContextLost || !renderer || !scene || !camera || !group) return
+      rafRef.current = requestAnimationFrame(animate)
+      if (!isVisible) return
+
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight,
       )
-      throw new Error('WebGL no disponible en este navegador')
+      const t = Math.min(1, Math.max(0, window.scrollY / maxScroll))
+      const aspect = width / Math.max(1, height)
+      const isCompact = aspect < 1.0 || width < 768
+
+      const visibleHalfHeight = 7.2 * Math.tan(THREE.MathUtils.degToRad(40) / 2)
+      const visibleHalfWidth = visibleHalfHeight * aspect
+      const heroAnchorX = isCompact ? 0 : Math.min(2.05, visibleHalfWidth * 0.44)
+      const heroAnchorY = isCompact ? -0.7 : 0
+      const baseScale = isCompact
+        ? Math.min(0.62, Math.max(0.42, visibleHalfWidth * 0.36))
+        : Math.min(0.92, Math.max(0.68, visibleHalfWidth * 0.21))
+
+      mouseRef.current.x += (targetMouseRef.current.x - mouseRef.current.x) * 0.08
+      mouseRef.current.y += (targetMouseRef.current.y - mouseRef.current.y) * 0.08
+
+      const elapsed = prefersReduced ? 0 : (performance.now() - startTime) * 0.001
+      const baseBodyOpacity = isCompact ? 0.5 : 0.55
+      const baseEdgeOpacity = 0.92
+
+      let targetFov = 40
+      let flareIntensity = 0
+
+      if (t <= 0.25) {
+        // Fase 1: Hero — bloque en L
+        targetGroupPos.set(
+          heroAnchorX,
+          heroAnchorY + Math.sin(elapsed * 1.1) * 0.1,
+          0,
+        )
+        targetCamPos.set(0, 0, 7.2)
+        targetLookAt.set(0, 0, 0)
+        targetFov = 40
+
+        cubesRef.current.forEach((mesh, i) => {
+          const [ox, oy, oz] = L_SHAPE_OFFSETS[i]
+          targetMeshPos.set(ox, oy, oz)
+          mesh.position.lerp(targetMeshPos, 0.08)
+          mesh.rotation.set(
+            elapsed * 0.18 + i * 0.05,
+            elapsed * 0.24 + i * 0.04,
+            0,
+          )
+          mesh.scale.lerp(new THREE.Vector3(1, 1, 1), 0.08)
+          materialsRef.current[i].opacity = THREE.MathUtils.lerp(
+            materialsRef.current[i].opacity,
+            baseBodyOpacity,
+            0.08,
+          )
+          edgeMaterialsRef.current[i].opacity = THREE.MathUtils.lerp(
+            edgeMaterialsRef.current[i].opacity,
+            baseEdgeOpacity,
+            0.08,
+          )
+        })
+      } else if (t <= 0.48) {
+        // Fase 2: ADN — hélice desplegada
+        const p = (t - 0.25) / 0.23
+        const ease = 1 - Math.pow(1 - p, 3)
+
+        targetGroupPos.set(heroAnchorX * (1 - 0.42 * ease), 0.05, 0)
+        targetCamPos.set(0, 0.25, 7.6)
+        targetLookAt.set(0, 0, 0)
+        targetFov = 40
+
+        cubesRef.current.forEach((mesh, i) => {
+          const [lx, ly, lz] = L_SHAPE_OFFSETS[i]
+          const [hx, hy, hz] = HELIX_OFFSETS[i]
+          targetMeshPos.set(
+            THREE.MathUtils.lerp(lx, hx, ease),
+            THREE.MathUtils.lerp(ly, hy, ease),
+            THREE.MathUtils.lerp(lz, hz, ease),
+          )
+          mesh.position.lerp(targetMeshPos, 0.09)
+          mesh.rotation.set(
+            elapsed * 0.3 + i * 0.65,
+            elapsed * 0.38 + i * 0.5,
+            elapsed * 0.18 + i * 0.35,
+          )
+          mesh.scale.lerp(new THREE.Vector3(1, 1, 1), 0.08)
+          materialsRef.current[i].opacity = THREE.MathUtils.lerp(
+            materialsRef.current[i].opacity,
+            baseBodyOpacity,
+            0.08,
+          )
+          edgeMaterialsRef.current[i].opacity = THREE.MathUtils.lerp(
+            edgeMaterialsRef.current[i].opacity,
+            baseEdgeOpacity,
+            0.08,
+          )
+        })
+      } else if (t <= 0.65) {
+        // Fase 3: Transición óptica — zoom suave y flare breve
+        const p = (t - 0.48) / 0.17
+        flareIntensity = Math.pow(Math.sin(p * Math.PI), 3)
+
+        targetGroupPos.set(heroAnchorX * 0.35, 0, 0)
+        targetCamPos.set(heroAnchorX * 0.25, 0.15, 4.9)
+        targetLookAt.set(heroAnchorX * 0.25, 0, 0)
+        targetFov = 31
+
+        cubesRef.current.forEach((mesh, i) => {
+          const [hx, hy, hz] = HELIX_OFFSETS[i]
+          targetMeshPos.set(hx * 0.85, hy * 0.85, hz * 0.85)
+          mesh.position.lerp(targetMeshPos, 0.07)
+          mesh.rotation.set(
+            elapsed * 0.42 + i * 0.7,
+            elapsed * 0.52 + i * 0.55,
+            elapsed * 0.22 + i * 0.4,
+          )
+          mesh.scale.lerp(new THREE.Vector3(1, 1, 1), 0.08)
+          materialsRef.current[i].opacity = THREE.MathUtils.lerp(
+            materialsRef.current[i].opacity,
+            baseBodyOpacity,
+            0.08,
+          )
+          edgeMaterialsRef.current[i].opacity = THREE.MathUtils.lerp(
+            edgeMaterialsRef.current[i].opacity,
+            baseEdgeOpacity,
+            0.08,
+          )
+        })
+      } else {
+        // Fase 4: Servicios y resto — 1 cubo principal, otros se alejan y vuelven si subes
+        targetGroupPos.set(0, isCompact ? -0.9 : -0.45, 0)
+        targetCamPos.set(0, 0.2, 7.0)
+        targetLookAt.set(0, -0.25, 0)
+        targetFov = 42
+
+        cubesRef.current.forEach((mesh, i) => {
+          const [dx, dy, dz] = DISPERSE_OFFSETS[i]
+          targetMeshPos.set(dx, dy, dz)
+          mesh.position.lerp(targetMeshPos, 0.06)
+
+          const sTarget = i === 0 ? 1.15 : 0.35
+          mesh.scale.lerp(new THREE.Vector3(sTarget, sTarget, sTarget), 0.06)
+
+          const bodyTarget = i === 0 ? baseBodyOpacity : 0
+          const edgeTarget = i === 0 ? baseEdgeOpacity : 0
+          materialsRef.current[i].opacity = THREE.MathUtils.lerp(
+            materialsRef.current[i].opacity,
+            bodyTarget,
+            0.06,
+          )
+          edgeMaterialsRef.current[i].opacity = THREE.MathUtils.lerp(
+            edgeMaterialsRef.current[i].opacity,
+            edgeTarget,
+            0.06,
+          )
+
+          mesh.rotation.set(
+            elapsed * 0.28 + i * 0.4,
+            elapsed * 0.36 + i * 0.3,
+            elapsed * 0.14,
+          )
+        })
+      }
+
+      group.position.lerp(targetGroupPos, 0.07)
+      group.scale.lerp(new THREE.Vector3(baseScale, baseScale, baseScale), 0.08)
+
+      const pointerRotY = isFinePointer && !prefersReduced ? mouseRef.current.x * 0.14 : 0
+      const pointerRotX = isFinePointer && !prefersReduced ? mouseRef.current.y * 0.1 : 0
+      group.rotation.y = THREE.MathUtils.lerp(group.rotation.y, -0.42 + pointerRotY, 0.06)
+      group.rotation.x = THREE.MathUtils.lerp(group.rotation.x, 0.24 + pointerRotX, 0.06)
+
+      camera.position.lerp(targetCamPos, 0.06)
+      currentLookAt.lerp(targetLookAt, 0.06)
+      camera.lookAt(currentLookAt)
+      if (Math.abs(camera.fov - targetFov) > 0.05) {
+        camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, 0.06)
+        camera.updateProjectionMatrix()
+      }
+
+      document.documentElement.style.setProperty(
+        '--flare-intensity',
+        flareIntensity.toFixed(3),
+      )
+
+      renderer.render(scene, camera)
     }
 
-    let renderer
-    let scene
-    let camera
-    let pmremGenerator
-    let envRenderTarget
-    let roomEnvironment
+    const onMouseMove = (event) => {
+      if (!isFinePointer || prefersReduced) return
+      targetMouseRef.current.x = (event.clientX / Math.max(1, window.innerWidth)) * 2 - 1
+      targetMouseRef.current.y = (event.clientY / Math.max(1, window.innerHeight)) * 2 - 1
+    }
+
+    const onResize = () => {
+      if (!container || !camera || !renderer) return
+      width = container.clientWidth || window.innerWidth
+      height = container.clientHeight || window.innerHeight
+      if (!width || !height) return
+      camera.aspect = width / height
+      camera.updateProjectionMatrix()
+      renderer.setSize(width, height)
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    }
+
+    const onVisibilityChange = () => {
+      isVisible = !document.hidden
+    }
+
+    const onContextLost = (event) => {
+      event.preventDefault()
+      isContextLost = true
+      if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    }
+
+    const onContextRestored = () => {
+      isContextLost = false
+      if (!disposed) {
+        rafRef.current = requestAnimationFrame(animate)
+      }
+    }
 
     try {
-      /* ----------------------------------------------------------
-         1. Escena / Cámara / Renderer
-      ---------------------------------------------------------- */
       scene = new THREE.Scene()
-
-      const width = container.clientWidth || window.innerWidth
-      const height = container.clientHeight || window.innerHeight
-      const aspect = width / height || 1
-
-      camera = new THREE.PerspectiveCamera(40, aspect, 0.1, 100)
-      camera.position.set(0, 0, 7.5)
+      camera = new THREE.PerspectiveCamera(40, width / Math.max(1, height), 0.1, 100)
+      camera.position.set(0, 0, 7.2)
       camera.lookAt(0, 0, 0)
 
       renderer = new THREE.WebGLRenderer({
-        canvas,
         alpha: true,
         antialias: true,
         powerPreference: 'default',
@@ -106,404 +379,141 @@ export function CrystalScene({
       renderer.setSize(width, height)
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
       renderer.toneMapping = THREE.ACESFilmicToneMapping
-      renderer.toneMappingExposure = 1.25
+      renderer.toneMappingExposure = 1.3
       renderer.setClearColor(0x0a0a0c, 0)
 
-      // Asegurar que el DOM del renderer tenga dimensiones y visibilidad reales
-      const dom = renderer.domElement
+      dom = renderer.domElement
       dom.style.display = 'block'
       dom.style.width = '100%'
       dom.style.height = '100%'
-
-      // Adjuntar el DOM del renderer al contenedor React
+      dom.style.pointerEvents = 'none'
+      dom.setAttribute('aria-hidden', 'true')
       container.appendChild(dom)
 
-      // Manejo de contexto WebGL perdido
-      canvas.addEventListener('webglcontextlost', (event) => {
-        event.preventDefault()
-        cancelAnimationFrame(rafRef.current)
-      })
-      canvas.addEventListener('webglcontextrestored', () => {
-        rafRef.current = requestAnimationFrame(animate)
-      })
+      dom.addEventListener('webglcontextlost', onContextLost)
+      dom.addEventListener('webglcontextrestored', onContextRestored)
 
-      /* ----------------------------------------------------------
-         2. Entorno de estudio (PMREM + RoomEnvironment)
-         try/catch independiente: si falla, seguimos con luces sólidas
-      ---------------------------------------------------------- */
       try {
         pmremGenerator = new THREE.PMREMGenerator(renderer)
-        pmremGenerator.compileEquirectangularShader()
-
-        roomEnvironment = new RoomEnvironment() // sin argumentos
+        roomEnvironment = new RoomEnvironment()
         envRenderTarget = pmremGenerator.fromScene(roomEnvironment, 0.04)
         scene.environment = envRenderTarget.texture
-        scene.environmentIntensity = 1.8
+        if ('environmentIntensity' in scene) {
+          scene.environmentIntensity = 1.6
+        }
       } catch (envErr) {
-        console.warn(
-          'Entorno PMREM no disponible, usando luces sólidas:',
-          envErr,
-        )
+        console.warn('CrystalScene: entorno PMREM omitido, usando luces directas.', envErr)
       }
 
-      /* ----------------------------------------------------------
-         3. Material óptico (sin transmission alta para no desaparecer)
-      ---------------------------------------------------------- */
-      const createMaterial = () => {
-        const m = new THREE.MeshPhysicalMaterial({
-          color: '#1b2235',
+      geometry = new RoundedBoxGeometry(1.05, 1.05, 1.05, 6, 0.11)
+      edgesGeo = new THREE.EdgesGeometry(geometry, 15)
+
+      group = new THREE.Group()
+      group.rotation.set(0.24, -0.42, 0)
+      scene.add(group)
+
+      cubesRef.current = []
+      materialsRef.current = []
+      edgeMaterialsRef.current = []
+
+      for (let i = 0; i < 4; i++) {
+        const material = new THREE.MeshPhysicalMaterial({
+          color: '#1b2842',
           transparent: true,
-          opacity: isMobileRef.current ? 0.45 : 0.48,
-          metalness: 0.25,
+          opacity: 0.55,
+          metalness: 0.3,
           roughness: 0.08,
           clearcoat: 1.0,
           clearcoatRoughness: 0.05,
           iridescence: 1.0,
-          iridescenceIOR: 1.4,
-          envMap: scene.environment,
+          iridescenceIOR: 1.45,
+          envMap: scene.environment || null,
           envMapIntensity: 1.8,
-          emissive: '#0c1528',
-          emissiveIntensity: 0.35,
+          emissive: '#0e1b33',
+          emissiveIntensity: 0.45,
           depthWrite: false,
           side: THREE.DoubleSide,
         })
 
-        // No usar dispersion (propiedad experimental que puede romper el material)
-        return m
-      }
-
-      /* ----------------------------------------------------------
-         4. Geometría y 4 cubos biselados + bordes EdgesGeometry
-      ---------------------------------------------------------- */
-      const radius = isMobileRef.current ? 0.05 : 0.11
-      const detail = isMobileRef.current ? 6 : 8
-      const geometry = new RoundedBoxGeometry(1.25, 1.25, 1.25, detail, radius)
-      geoRef.current = geometry
-
-      const edgesGeo = new THREE.EdgesGeometry(geometry, 15)
-
-      const group = new THREE.Group()
-      scene.add(group)
-      groupRef.current = group
-
-      // Posición del grupo: lado derecho en desktop, centro-inferior en móvil
-      const groupX = isMobileRef.current ? 0 : 1.9
-      const groupY = isMobileRef.current ? -0.3 : 0.1
-      const groupZ = isMobileRef.current ? -1.5 : 0
-      const groupScale = isMobileRef.current ? 0.7 : 1
-      group.position.set(groupX, groupY, groupZ)
-      group.scale.set(groupScale, groupScale, groupScale)
-
-      const borderColors = [0x38bdf8, 0xf43f5e, 0xfbbf24] // cian, magenta, ámbar
-
-      for (let i = 0; i < 4; i++) {
-        const material = createMaterial()
-        materialsRef.push(material)
-
         const mesh = new THREE.Mesh(geometry, material)
-        mesh.castShadow = true
-        mesh.receiveShadow = true
+        const [ox, oy, oz] = L_SHAPE_OFFSETS[i]
+        mesh.position.set(ox, oy, oz)
 
-        const borderColor = borderColors[i % borderColors.length]
         const borderMat = new THREE.LineBasicMaterial({
-          color: borderColor,
+          color: BORDER_COLORS[i % BORDER_COLORS.length],
           transparent: true,
-          opacity: 0.85,
+          opacity: 0.92,
           blending: THREE.AdditiveBlending,
         })
         const edges = new THREE.LineSegments(edgesGeo, borderMat)
-        edges.scale.set(1.02, 1.02, 1.02)
+        edges.scale.set(1.015, 1.015, 1.015)
         edges.renderOrder = 1
         mesh.add(edges)
 
         group.add(mesh)
-        cubesRef.push(mesh)
+        cubesRef.current.push(mesh)
+        materialsRef.current.push(material)
+        edgeMaterialsRef.current.push(borderMat)
       }
 
-      /* ----------------------------------------------------------
-         5. Iluminación coloreada intensa + ambiental
-      ---------------------------------------------------------- */
-      const ambient = new THREE.AmbientLight(0xffffff, 0.35)
-      scene.add(ambient)
+      scene.add(new THREE.AmbientLight(0xffffff, 0.7))
 
-      const dirLight = new THREE.DirectionalLight(0xffffff, 1.5)
-      dirLight.position.set(2, 5, 3)
-      scene.add(dirLight)
+      const keyLight = new THREE.DirectionalLight(0xffffff, 2.2)
+      keyLight.position.set(3, 6, 5)
+      scene.add(keyLight)
 
-      const lightCyan = new THREE.PointLight(0x38bdf8, 3.0, 20)
-      lightCyan.position.set(-4, 2, 3)
+      const lightCyan = new THREE.PointLight(0x38bdf8, 35, 25, 1.5)
+      lightCyan.position.set(-4, 2.5, 4)
       scene.add(lightCyan)
 
-      const lightMagenta = new THREE.PointLight(0xf43f5e, 3.0, 20)
-      lightMagenta.position.set(4, -2, 3)
+      const lightMagenta = new THREE.PointLight(0xf43f5e, 35, 25, 1.5)
+      lightMagenta.position.set(5, -2.5, 4)
       scene.add(lightMagenta)
 
-      const lightAmber = new THREE.PointLight(0xfbbf24, 3.0, 20)
-      lightAmber.position.set(0, 4, -4)
+      const lightAmber = new THREE.PointLight(0xfbbf24, 30, 25, 1.5)
+      lightAmber.position.set(0, 4.5, -3)
       scene.add(lightAmber)
 
-      /* ----------------------------------------------------------
-         6. Parallax de mouse (solo puntero fino)
-      ---------------------------------------------------------- */
-      const onMouseMove = (event) => {
-        if (!isFinePointerRef.current || prefersReducedRef.current) return
-        const nx = (event.clientX / window.innerWidth) * 2 - 1
-        const ny = (event.clientY / window.innerHeight) * 2 - 1
-        targetMouseRef.current = { x: nx, y: ny }
-      }
       window.addEventListener('mousemove', onMouseMove, { passive: true })
-
-      /* ----------------------------------------------------------
-         7. Resize
-      ---------------------------------------------------------- */
-      const onResize = () => {
-        const w = container.clientWidth || window.innerWidth
-        const h = container.clientHeight || window.innerHeight
-        if (!w || !h) return
-        camera.aspect = w / h
-        camera.updateProjectionMatrix()
-        renderer.setSize(w, h)
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-        isMobileRef.current = w < 768
-      }
       window.addEventListener('resize', onResize)
-
-      /* ----------------------------------------------------------
-         8. Pausa por pestaña oculta
-      ---------------------------------------------------------- */
-      const onVisibilityChange = () => {
-        visibilityRef.current = !document.hidden
-      }
       document.addEventListener('visibilitychange', onVisibilityChange)
 
-      /* ----------------------------------------------------------
-         9. Bucle de render con coreografía por fase
-      ---------------------------------------------------------- */
-      const animate = () => {
-        if (!visibilityRef.current) {
-          rafRef.current = requestAnimationFrame(animate)
-          return
-        }
-        rafRef.current = requestAnimationFrame(animate)
-
-        // Progreso protegido contra NaN y división por 0
-        const maxScroll = Math.max(
-          1,
-          document.documentElement.scrollHeight - window.innerHeight,
-        )
-        const targetProgress = Math.min(
-          1,
-          Math.max(0, window.scrollY / maxScroll),
-        )
-        const t = targetProgress
-        const s = isMobileRef.current ? 0.65 : 1
-
-        mouseRef.current.x +=
-          (targetMouseRef.current.x - mouseRef.current.x) * 0.1
-        mouseRef.current.y +=
-          (targetMouseRef.current.y - mouseRef.current.y) * 0.1
-
-        const reduced = prefersReducedRef.current
-        const time = reduced ? 0 : Date.now()
-
-        /* -------- Fase 1: 0.00 - 0.25 (Hero) — bloque en L, lado derecho -------- */
-        if (t <= 0.25) {
-          const floatY = Math.sin(time * 0.0015) * 0.08 * s
-          const slowRot = time * 0.0004
-
-          const phase1 = [
-            { x: 2.4, y: 0.7, z: -0.6 },
-            { x: 2.4, y: -0.1, z: -0.6 },
-            { x: 2.4, y: -0.1, z: 0.6 },
-            { x: 3.2, y: -0.1, z: 0.6 },
-          ]
-
-          cubesRef.forEach((mesh, i) => {
-            const pos = phase1[i]
-            mesh.position.set(
-              reduced ? pos.x * s : pos.x * s + Math.cos(slowRot + i) * 0.04,
-              reduced ? pos.y * s : pos.y * s + floatY,
-              reduced ? pos.z * s : pos.z * s + Math.sin(slowRot + i) * 0.04,
-            )
-            if (!reduced) {
-              mesh.rotation.set(
-                slowRot + i * 0.5,
-                slowRot * 0.6 + i * 0.4,
-                slowRot * 0.4 + i * 0.6,
-              )
-            }
-            mesh.scale.set(s, s, s)
-          })
-
-          camera.position.lerp(new THREE.Vector3(3, 1.5, 5), 0.05)
-          camera.lookAt(2.8, 0, 0)
-        }
-
-        /* -------- Fase 2: 0.25 - 0.45 (ADN) — desmontaje hélice -------- */
-        else if (t <= 0.45) {
-          const helix = [
-            { x: 1.2, y: 1.0, z: -1.2 },
-            { x: -1.0, y: 0.4, z: 0.0 },
-            { x: 0.6, y: -0.8, z: 1.2 },
-            { x: -1.4, y: -0.2, z: -0.8 },
-          ]
-          const start = [
-            { x: 2.4, y: 0.7, z: -0.6 },
-            { x: 2.4, y: -0.1, z: -0.6 },
-            { x: 2.4, y: -0.1, z: 0.6 },
-            { x: 3.2, y: -0.1, z: 0.6 },
-          ]
-
-          cubesRef.forEach((mesh, i) => {
-            const sp = start[i]
-            const hp = helix[i]
-            const p = (t - 0.25) / 0.20
-            const ease = 1 - Math.pow(1 - p, 3)
-            mesh.position.set(
-              THREE.MathUtils.lerp(sp.x * s, hp.x * s, ease),
-              THREE.MathUtils.lerp(sp.y * s, hp.y * s, ease),
-              THREE.MathUtils.lerp(sp.z * s, hp.z * s, ease),
-            )
-            if (!reduced) {
-              mesh.rotation.set(
-                mesh.rotation.x + 0.015,
-                mesh.rotation.y + 0.02,
-                mesh.rotation.z + 0.01,
-              )
-            }
-            mesh.scale.set(s, s, s)
-          })
-
-          camera.position.lerp(new THREE.Vector3(0.5, 0.5, 5.5), 0.05)
-          camera.lookAt(0.5, 0, 0)
-        }
-
-        /* -------- Fase 3: 0.45 - 0.62 (Transición óptica) -------- */
-        else if (t <= 0.62) {
-          const targetCam = new THREE.Vector3(2.2, 0.2, 2.6)
-          camera.position.lerp(targetCam, 0.06)
-          camera.lookAt(2.4, 0, 0.2)
-          camera.fov = THREE.MathUtils.lerp(camera.fov, 22, 0.05)
-          camera.updateProjectionMatrix()
-
-          const slowRot = time * 0.0006
-          cubesRef.forEach((mesh, i) => {
-            if (!reduced) {
-              mesh.rotation.set(
-                slowRot + i * 0.7,
-                slowRot * 0.8 + i * 0.5,
-                slowRot * 0.6 + i * 0.3,
-              )
-            }
-            mesh.scale.set(s, s, s)
-          })
-        }
-
-        /* -------- Fase 4: 0.62 - 1.00 (Servicios) — 1 cubo centro-inferior -------- */
-        else {
-          const p = (t - 0.62) / 0.38
-
-          camera.position.lerp(new THREE.Vector3(0, 1, 6), 0.05)
-          camera.lookAt(0, -1, 0)
-          camera.fov = THREE.MathUtils.lerp(camera.fov, 45, 0.05)
-          camera.updateProjectionMatrix()
-
-          const slowRot = time * 0.0005
-
-          cubesRef.forEach((mesh, i) => {
-            if (i === 0) {
-              mesh.position.set(
-                THREE.MathUtils.lerp(mesh.position.x, 0, 0.05),
-                THREE.MathUtils.lerp(mesh.position.y, -1.4 * s, 0.05),
-                THREE.MathUtils.lerp(mesh.position.z, 0, 0.05),
-              )
-              if (!reduced) {
-                mesh.rotation.set(slowRot, slowRot * 0.7, slowRot * 0.5)
-              }
-              mesh.scale.set(s, s, s)
-            } else {
-              mesh.position.set(
-                mesh.position.x + (i - 1) * 0.05 * p,
-                mesh.position.y - 0.03 * p,
-                mesh.position.z - 1.2 * p,
-              )
-              const scaleTo = THREE.MathUtils.lerp(mesh.scale.x, 0.3, 0.05)
-              mesh.scale.set(scaleTo, scaleTo, scaleTo)
-              mesh.material.opacity = THREE.MathUtils.lerp(
-                mesh.material.opacity,
-                0,
-                0.06,
-              )
-            }
-          })
-        }
-
-        /* -------- Parallax global del grupo -------- */
-        if (isFinePointerRef.current && !reduced && groupRef.current) {
-          groupRef.current.rotation.y +=
-            (mouseRef.current.x * 0.04 - groupRef.current.rotation.y) * 0.1
-          groupRef.current.rotation.x +=
-            (-mouseRef.current.y * 0.04 - groupRef.current.rotation.x) * 0.1
-        }
-
-        /* -------- Variable CSS para flare -------- */
-        document.documentElement.style.setProperty(
-          '--flare-intensity',
-          flareIntensity.toFixed(3),
-        )
-
-        renderer.render(scene, camera)
-      }
+      const gl = renderer.getContext?.()
+      console.info('CrystalScene mode: webgl', {
+        width,
+        height,
+        contextLost: Boolean(gl?.isContextLost?.()),
+      })
 
       rafRef.current = requestAnimationFrame(animate)
-
-      console.info(
-        'CrystalScene mode:',
-        'webgl',
-        'dims:',
-        width,
-        'x',
-        height,
-        'contextLost:',
-        contextLost(renderer),
-      )
     } catch (initErr) {
-      console.error('CrystalScene init error:', initErr)
-      throw initErr
+      console.error('CrystalScene init error — activando fallback CSS:', initErr)
+      setUseFallback(true)
     }
 
-    /* ----------------------------------------------------------
-       Helper: saber si el contexto WebGL se perdió
-    ---------------------------------------------------------- */
-    function contextLost(r) {
-      try {
-        return r && r.getContext && r.getContext('webgl')
-          ? r.getContext('webgl').isContextLost()
-          : false
-      } catch {
-        return false
-      }
-    }
-
-    /* ----------------------------------------------------------
-       10. Cleanup
-    ---------------------------------------------------------- */
     return () => {
-      cancelAnimationFrame(rafRef.current)
+      disposed = true
+      if (rafRef.current) cancelAnimationFrame(rafRef.current)
       window.removeEventListener('resize', onResize)
       window.removeEventListener('mousemove', onMouseMove)
       document.removeEventListener('visibilitychange', onVisibilityChange)
-      canvas.removeEventListener('webglcontextlost', () => {})
-      canvas.removeEventListener('webglcontextrestored', () => {})
 
-      cubesRef.forEach((mesh) => {
-        group.remove(mesh)
-        if (mesh.material) mesh.material.dispose()
-      })
-      cubesRef.length = 0
-      materialsRef.length = 0
+      if (dom) {
+        dom.removeEventListener('webglcontextlost', onContextLost)
+        dom.removeEventListener('webglcontextrestored', onContextRestored)
+      }
 
-      if (geoRef.current) geoRef.current.dispose()
+      if (group) {
+        cubesRef.current.forEach((mesh) => group.remove(mesh))
+      }
+      materialsRef.current.forEach((mat) => mat.dispose())
+      edgeMaterialsRef.current.forEach((mat) => mat.dispose())
+      cubesRef.current = []
+      materialsRef.current = []
+      edgeMaterialsRef.current = []
+
+      if (edgesGeo) edgesGeo.dispose()
+      if (geometry) geometry.dispose()
       if (envRenderTarget) envRenderTarget.dispose()
       if (pmremGenerator) pmremGenerator.dispose()
       if (roomEnvironment && typeof roomEnvironment.dispose === 'function') {
@@ -511,35 +521,23 @@ export function CrystalScene({
       }
       if (renderer) {
         renderer.dispose()
-        if (
-          renderer.renderLists &&
-          typeof renderer.renderLists.dispose === 'function'
-        ) {
-          renderer.renderLists.dispose()
-        }
+        renderer.renderLists?.dispose?.()
       }
-
-      // Remover el DOM del renderer del contenedor
-      if (container && renderer && renderer.domElement) {
-        container.removeChild(renderer.domElement)
+      if (dom && dom.parentNode === container) {
+        container.removeChild(dom)
       }
     }
-  }, [sectionIds, progress, flareIntensity])
+  }, [])
+
+  if (useFallback) {
+    return <CssCrystalFallback className={className} />
+  }
 
   return (
-    <section className={`relative z-10 w-full overflow-hidden ${className}`}>
-      <div
-        ref={containerRef}
-        className="fixed inset-0 w-screen h-screen pointer-events-none"
-        style={{ zIndex: 0 }}
-      >
-        <canvas
-          ref={canvasRef}
-          className="w-full h-full block pointer-events-none"
-          style={{ display: 'block', width: '100%', height: '100%' }}
-          aria-hidden="true"
-        />
-      </div>
-    </section>
+    <div
+      ref={containerRef}
+      className={`fixed inset-0 z-[1] w-screen h-screen pointer-events-none ${className}`}
+      aria-hidden="true"
+    />
   )
 }
