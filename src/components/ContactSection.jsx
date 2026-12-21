@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { SquareCursor } from './SquareCursor'
-import { ABOUT, CONTACT_BLOCK, SOCIAL } from '../data/content'
+import { BRAND, ABOUT, CONTACT_BLOCK, SOCIAL } from '../data/content'
 
 export function ContactSection() {
   return (
@@ -20,7 +20,8 @@ export function ContactSection() {
           {ABOUT.map((item) => (
             <motion.div
               key={item.label}
-              whileInView={{ x: [20, 0], opacity: [0, 1] }}
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ ease: [0.22, 1, 0.36, 1] }}
               className="p-6 border border-white/10 rounded-2xl transition-colors"
@@ -84,8 +85,8 @@ export function ContactSection() {
                 </a>
               ))}
             </div>
-            <p className="text-[10px] uppercase tracking-widest text-text-secondary/40 mt-8">
-              © 2026 TU MARCA. Todos los derechos reservados.
+            <p className="text-[10px] uppercase tracking-widest text-text-secondary mt-8">
+              © 2026 {BRAND}. Todos los derechos reservados.
             </p>
           </div>
         </div>

@@ -113,7 +113,7 @@ export const ABOUT = [
 ]
 
 export const CONTACT_BLOCK = {
-  kicker: '06 / CONTACTO',
+  kicker: '04 / CONTACTO',
   title: 'Valoro el detalle + la velocidad + el resultado',
   text:
     'Si tienes un proyecto en mente, hablemos. Escríbeme por WhatsApp o por correo y armamos algo juntos.',

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { BRAND, NAV_LINKS, CONTACT } from '../data/content'
-import { scrollToSection } from '../hooks/useSmoothScroll'
+import { scrollToSection } from '../lib/scroll'
 import { SoundToggle } from './SoundToggle'
 
 export function Navbar() {
@@ -27,10 +27,30 @@ export function Navbar() {
   const goTo = useCallback(
     (href) => {
       setOpen(false)
+      document.documentElement.style.overflow = ''
+      window.__lenis?.start()
       scrollToSection(href)
     },
     [],
   )
+
+  // Menú móvil abierto: bloquear el fondo y cerrar con Escape o al pasar a escritorio
+  useEffect(() => {
+    if (!open) return
+    const desktop = window.matchMedia('(min-width: 768px)')
+    const close = () => setOpen(false)
+    const onKey = (e) => e.key === 'Escape' && close()
+    document.documentElement.style.overflow = 'hidden'
+    window.__lenis?.stop()
+    window.addEventListener('keydown', onKey)
+    desktop.addEventListener('change', close)
+    return () => {
+      document.documentElement.style.overflow = ''
+      window.__lenis?.start()
+      window.removeEventListener('keydown', onKey)
+      desktop.removeEventListener('change', close)
+    }
+  }, [open])
 
   const toggleMenu = () => {
     setOpen((prev) => !prev)
@@ -62,7 +82,7 @@ export function Navbar() {
                 <a
                   key={link.href}
                   href={link.href}
-                  onClick={() => goTo(link.href)}
+                  onClick={(e) => { e.preventDefault(); goTo(link.href) }}
                   className="text-xs uppercase tracking-widest text-text-secondary hover:text-text-main transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/50 rounded-sm"
                 >
                   {link.label}
@@ -74,7 +94,7 @@ export function Navbar() {
 
             <a
               href={CONTACT.href}
-              onClick={() => goTo(CONTACT.href)}
+              onClick={(e) => { e.preventDefault(); goTo(CONTACT.href) }}
               className="hidden md:inline-flex items-center text-xs uppercase tracking-[0.18em] text-text-main border border-border-fine px-4 py-1.5 rounded-sm transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
             >
               {CONTACT.label}
@@ -95,14 +115,13 @@ export function Navbar() {
       {open && (
         <div
           className="fixed inset-x-0 top-16 bottom-0 z-[40] bg-[rgba(10,10,12,0.94)] backdrop-blur-md border-b border-border-fine/40 flex flex-col items-center justify-center gap-10 text-xs uppercase tracking-widest text-text-secondary md:hidden"
-          role="menu"
-          aria-label="Navegación principal"
+                    aria-label="Navegación principal"
         >
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              onClick={() => goTo(link.href)}
+              onClick={(e) => { e.preventDefault(); goTo(link.href) }}
               className="hover:text-text-main transition-colors"
             >
               {link.label}
@@ -110,18 +129,11 @@ export function Navbar() {
           ))}
           <a
             href={CONTACT.href}
-            onClick={() => goTo(CONTACT.href)}
+            onClick={(e) => { e.preventDefault(); goTo(CONTACT.href) }}
             className="border border-border-fine px-5 py-2 rounded-sm hover:bg-white/5 transition-colors"
           >
             {CONTACT.label}
           </a>
-          <button
-            onClick={toggleMenu}
-            className="absolute top-4 right-6 p-2 text-text-main hover:opacity-70 transition-opacity focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/50 rounded-sm"
-            aria-label="Cerrar menú"
-          >
-            <X size={20} strokeWidth={1.5} />
-          </button>
         </div>
       )}
     </nav>

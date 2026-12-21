@@ -29,7 +29,7 @@ export class ErrorBoundary extends React.Component {
         >
           {/* Fallback 3D en CSS puro: cubos translúcidos biselados */}
           <div
-            className="absolute inset-0 w-[200vw] h-[200vw] -translate-x-1/2 -translate-y-1/2"
+            className="absolute inset-0"
             style={{
               perspective: '1200px',
               transformStyle: 'preserve-3d',

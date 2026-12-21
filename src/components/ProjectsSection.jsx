@@ -44,7 +44,7 @@ export function ProjectsSection() {
               <p className="text-xs text-text-secondary leading-relaxed max-w-md">
                 {project.description}
               </p>
-              <p className="text-[10px] uppercase tracking-widest text-text-secondary/40 mt-2">
+              <p className="text-[10px] uppercase tracking-widest text-text-secondary mt-2">
                 {project.stack}
               </p>
             </motion.div>

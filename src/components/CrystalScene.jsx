@@ -26,11 +26,11 @@ float f = pow(rim,2.4), s = pow(rim,5.5);
 vec3 p = mix(mix(uA,uB,clamp(n.x*0.5+0.5,0.0,1.0)), uC, clamp(n.y*0.5+0.5,0.0,1.0)*0.5);
 gl_FragColor = vec4(p*(f*0.85)+vec3(0.86,0.92,1.0)*(s*1.05), clamp((f*0.55+s*0.7)*uOpacity,0.0,1.0)); }`
 
-function CssFallback({ className = '' }) {
+function CssFallback() {
   const cubes = [[-45, -45, 0, '#38bdf8'], [-45, 45, 0, '#f43f5e'], [45, 45, 0, '#fbbf24'], [45, 45, 90, '#818cf8']]
   const faces = ['translateZ(41px)', 'rotateY(180deg) translateZ(41px)', 'rotateY(90deg) translateZ(41px)', 'rotateY(-90deg) translateZ(41px)', 'rotateX(90deg) translateZ(41px)', 'rotateX(-90deg) translateZ(41px)']
   return (
-    <div className={`fixed inset-0 z-[1] w-screen h-screen pointer-events-none overflow-hidden ${className}`} aria-hidden="true">
+    <div className={`fixed inset-0 z-[1] w-screen h-screen pointer-events-none overflow-hidden`} aria-hidden="true">
       <style>{`@keyframes cSpin{0%{transform:rotateX(-20deg) rotateY(-28deg)}50%{transform:rotateX(-12deg) rotateY(152deg) translateY(-14px)}100%{transform:rotateX(-20deg) rotateY(332deg)}}`}</style>
       <div className="absolute left-1/2 bottom-[14%] -translate-x-1/2 md:left-auto md:bottom-auto md:right-[14%] md:top-[42%] md:translate-x-0 md:-translate-y-1/2" style={{ perspective: '1100px' }}>
         <div style={{ position: 'relative', width: 82, height: 82, transformStyle: 'preserve-3d', animation: 'cSpin 22s linear infinite' }}>
@@ -47,7 +47,7 @@ function CssFallback({ className = '' }) {
   )
 }
 
-export function CrystalScene({ className = '' }) {
+export function CrystalScene() {
   const containerRef = useRef(null)
   const rafRef = useRef(null)
   const cubesRef = useRef([])
@@ -260,7 +260,6 @@ export function CrystalScene({ className = '' }) {
       window.addEventListener('mousemove', onMove, { passive: true })
       window.addEventListener('resize', onResize)
       document.addEventListener('visibilitychange', onVis)
-      console.info('CrystalScene mode: webgl', { tier: ultraLow ? 'ultra-low' : lite ? 'lite' : 'full', dpr: Math.min(window.devicePixelRatio || 1, maxDpr) })
       rafRef.current = requestAnimationFrame(animate)
     } catch (err) {
       console.error('CrystalScene init error — activando fallback CSS:', err)
@@ -282,6 +281,6 @@ export function CrystalScene({ className = '' }) {
     }
   }, [])
 
-  if (useFallback) return <CssFallback className={className} />
-  return <div ref={containerRef} className={`fixed inset-0 z-[1] w-screen h-screen pointer-events-none ${className}`} aria-hidden="true" />
+  if (useFallback) return <CssFallback />
+  return <div ref={containerRef} className={`fixed inset-0 z-[1] w-screen h-screen pointer-events-none`} aria-hidden="true" />
 }
