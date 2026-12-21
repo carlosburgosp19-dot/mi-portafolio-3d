@@ -3,145 +3,41 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
-const L_SHAPE_OFFSETS = [
-  [-0.62, 0.62, -0.22],
-  [-0.62, -0.62, -0.22],
-  [0.62, -0.62, -0.22],
-  [0.62, -0.62, 1.02],
-]
-
-const HELIX_OFFSETS = [
-  [1.25, 1.05, -0.65],
-  [-1.12, 0.42, 0.3],
-  [0.72, -0.88, 0.98],
-  [-1.32, -0.32, -0.62],
-]
-
-const DISPERSE_OFFSETS = [
-  [0, 0, 0],
-  [3.9, -1.9, -3.4],
-  [-4.1, -1.3, -3.8],
-  [3.1, 2.3, -4.2],
-]
-
-const CORE_EMISSIVES = [0x09273f, 0x330d20, 0x332108, 0x1a1842]
-
-const FRESNEL_PALETTES = [
+const L_POS = [[-0.62, 0.62, -0.22], [-0.62, -0.62, -0.22], [0.62, -0.62, -0.22], [0.62, -0.62, 1.02]]
+const H_POS = [[1.25, 1.05, -0.65], [-1.12, 0.42, 0.3], [0.72, -0.88, 0.98], [-1.32, -0.32, -0.62]]
+const D_POS = [[0, 0, 0], [3.9, -1.9, -3.4], [-4.1, -1.3, -3.8], [3.1, 2.3, -4.2]]
+const CORES = [0x09273f, 0x330d20, 0x332108, 0x1a1842]
+const PAL = [
   [0x38bdf8, 0xa78bfa, 0xfbbf24],
   [0xf43f5e, 0x38bdf8, 0xfbbf24],
   [0xfbbf24, 0xf43f5e, 0x38bdf8],
   [0x818cf8, 0x38bdf8, 0xf43f5e],
 ]
 
-const FRESNEL_VERTEX = `
-  varying vec3 vNormalView;
-  varying vec3 vViewDir;
+const VERT = `varying vec3 vN, vV;
+void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0);
+vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz);
+gl_Position = projectionMatrix * mv; }`
 
-  void main() {
-    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-    vNormalView = normalize(normalMatrix * normal);
-    vViewDir = normalize(-mvPosition.xyz);
-    gl_Position = projectionMatrix * mvPosition;
-  }
-`
+const FRAG = `uniform float uOpacity; uniform vec3 uA, uB, uC; varying vec3 vN, vV;
+void main(){ vec3 n = normalize(vN), v = normalize(vV);
+float rim = max(1.0 - clamp(abs(dot(n,v)),0.0,1.0), 0.0001);
+float f = pow(rim,2.4), s = pow(rim,5.5);
+vec3 p = mix(mix(uA,uB,clamp(n.x*0.5+0.5,0.0,1.0)), uC, clamp(n.y*0.5+0.5,0.0,1.0)*0.5);
+gl_FragColor = vec4(p*(f*0.85)+vec3(0.86,0.92,1.0)*(s*1.05), clamp((f*0.55+s*0.7)*uOpacity,0.0,1.0)); }`
 
-const FRESNEL_FRAGMENT = `
-  uniform float uOpacity;
-  uniform vec3 uColorA;
-  uniform vec3 uColorB;
-  uniform vec3 uColorC;
-
-  varying vec3 vNormalView;
-  varying vec3 vViewDir;
-
-  void main() {
-    vec3 n = normalize(vNormalView);
-    vec3 v = normalize(vViewDir);
-    float ndv = clamp(abs(dot(n, v)), 0.0, 1.0);
-    float rimBase = max(1.0 - ndv, 0.0001);
-
-    float fresnel = pow(rimBase, 2.1);
-    float sharpRim = pow(rimBase, 4.8);
-
-    float tx = clamp(n.x * 0.5 + 0.5, 0.0, 1.0);
-    float ty = clamp(n.y * 0.5 + 0.5, 0.0, 1.0);
-    vec3 prism = mix(uColorA, uColorB, tx);
-    prism = mix(prism, uColorC, ty * 0.5);
-
-    vec3 glassHighlight = vec3(0.92, 0.96, 1.0);
-    vec3 color = prism * (fresnel * 1.1) + glassHighlight * (sharpRim * 1.45);
-    float alpha = clamp((fresnel * 0.72 + sharpRim * 0.85) * uOpacity, 0.0, 1.0);
-
-    gl_FragColor = vec4(color, alpha);
-  }
-`
-
-function CssCrystalFallback({ className = '' }) {
-  const cubes = [
-    { x: '-45px', y: '-45px', z: '0px', border: 'rgba(186,230,253,0.68)', glow: 'rgba(56,189,248,0.28)' },
-    { x: '-45px', y: '45px', z: '0px', border: 'rgba(254,205,211,0.64)', glow: 'rgba(244,63,94,0.24)' },
-    { x: '45px', y: '45px', z: '0px', border: 'rgba(254,240,138,0.62)', glow: 'rgba(251,191,36,0.22)' },
-    { x: '45px', y: '45px', z: '90px', border: 'rgba(199,210,254,0.68)', glow: 'rgba(129,140,248,0.28)' },
-  ]
-  const size = 82
-  const half = size / 2
-  const faces = [
-    `translateZ(${half}px)`,
-    `rotateY(180deg) translateZ(${half}px)`,
-    `rotateY(90deg) translateZ(${half}px)`,
-    `rotateY(-90deg) translateZ(${half}px)`,
-    `rotateX(90deg) translateZ(${half}px)`,
-    `rotateX(-90deg) translateZ(${half}px)`,
-  ]
-
+function CssFallback({ className = '' }) {
+  const cubes = [[-45, -45, 0, '#38bdf8'], [-45, 45, 0, '#f43f5e'], [45, 45, 0, '#fbbf24'], [45, 45, 90, '#818cf8']]
+  const faces = ['translateZ(41px)', 'rotateY(180deg) translateZ(41px)', 'rotateY(90deg) translateZ(41px)', 'rotateY(-90deg) translateZ(41px)', 'rotateX(90deg) translateZ(41px)', 'rotateX(-90deg) translateZ(41px)']
   return (
-    <div
-      className={`fixed inset-0 z-[1] w-screen h-screen pointer-events-none overflow-hidden ${className}`}
-      aria-hidden="true"
-    >
-      <style>{`
-        @keyframes crystalFloatSpin {
-          0% { transform: rotateX(-20deg) rotateY(-28deg) translateY(0px); }
-          50% { transform: rotateX(-12deg) rotateY(152deg) translateY(-14px); }
-          100% { transform: rotateX(-20deg) rotateY(332deg) translateY(0px); }
-        }
-      `}</style>
-      <div
-        className="absolute left-1/2 bottom-[14%] -translate-x-1/2 md:left-auto md:bottom-auto md:right-[14%] md:top-[42%] md:translate-x-0 md:-translate-y-1/2"
-        style={{ perspective: '1100px' }}
-      >
-        <div
-          style={{
-            position: 'relative',
-            width: `${size}px`,
-            height: `${size}px`,
-            transformStyle: 'preserve-3d',
-            animation: 'crystalFloatSpin 22s linear infinite',
-          }}
-        >
-          {cubes.map((cube, idx) => (
-            <div
-              key={idx}
-              style={{
-                position: 'absolute',
-                inset: 0,
-                transformStyle: 'preserve-3d',
-                transform: `translate3d(${cube.x}, ${cube.y}, ${cube.z})`,
-              }}
-            >
-              {faces.map((transform, fIdx) => (
-                <div
-                  key={fIdx}
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    transform,
-                    borderRadius: '14px',
-                    border: `2px solid ${cube.border}`,
-                    background: `linear-gradient(135deg, rgba(255,255,255,0.22) 0%, ${cube.glow} 42%, rgba(14,22,38,0.62) 100%)`,
-                    boxShadow: `inset 0 2px 6px rgba(255,255,255,0.28), inset 0 0 22px ${cube.glow}, 0 0 18px ${cube.glow}`,
-                  }}
-                />
+    <div className={`fixed inset-0 z-[1] w-screen h-screen pointer-events-none overflow-hidden ${className}`} aria-hidden="true">
+      <style>{`@keyframes cSpin{0%{transform:rotateX(-20deg) rotateY(-28deg)}50%{transform:rotateX(-12deg) rotateY(152deg) translateY(-14px)}100%{transform:rotateX(-20deg) rotateY(332deg)}}`}</style>
+      <div className="absolute left-1/2 bottom-[14%] -translate-x-1/2 md:left-auto md:bottom-auto md:right-[14%] md:top-[42%] md:translate-x-0 md:-translate-y-1/2" style={{ perspective: '1100px' }}>
+        <div style={{ position: 'relative', width: 82, height: 82, transformStyle: 'preserve-3d', animation: 'cSpin 22s linear infinite' }}>
+          {cubes.map(([x, y, z, c], i) => (
+            <div key={i} style={{ position: 'absolute', inset: 0, transformStyle: 'preserve-3d', transform: `translate3d(${x}px,${y}px,${z}px)` }}>
+              {faces.map((tr, j) => (
+                <div key={j} style={{ position: 'absolute', inset: 0, transform: tr, borderRadius: 14, border: `1.5px solid ${c}`, opacity: 0.3, background: 'linear-gradient(135deg,rgba(255,255,255,0.12),rgba(14,22,38,0.28))' }} />
               ))}
             </div>
           ))}
@@ -155,10 +51,7 @@ export function CrystalScene({ className = '' }) {
   const containerRef = useRef(null)
   const rafRef = useRef(null)
   const cubesRef = useRef([])
-  const outerMaterialsRef = useRef([])
-  const backMaterialsRef = useRef([])
-  const coreMaterialsRef = useRef([])
-  const fresnelMaterialsRef = useRef([])
+  const matsRef = useRef({ outer: [], back: [], core: [], fresnel: [] })
   const mouseRef = useRef({ x: 0, y: 0 })
   const targetMouseRef = useRef({ x: 0, y: 0 })
   const [useFallback, setUseFallback] = useState(false)
@@ -167,198 +60,197 @@ export function CrystalScene({ className = '' }) {
     const container = containerRef.current
     if (!container) return
 
-    let disposed = false
-    let renderer = null
-    let scene = null
-    let camera = null
-    let pmremGenerator = null
-    let envRenderTarget = null
-    let roomEnvironment = null
-    let group = null
-    let outerGeometry = null
-    let coreGeometry = null
-    let dom = null
-
+    let disposed = false, lost = false
+    let renderer = null, scene = null, camera = null, group = null
+    let pmrem = null, envRT = null, roomEnv = null, outerGeo = null, coreGeo = null, dom = null
     let width = container.clientWidth || window.innerWidth
     let height = container.clientHeight || window.innerHeight
-    let isFinePointer = window.matchMedia('(pointer: fine)').matches
-    let prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    let isVisible = !document.hidden
-    let isContextLost = false
+    let visible = !document.hidden
+    const fine = window.matchMedia('(pointer: fine)').matches
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    const targetCamPos = new THREE.Vector3(0, 0, 7.2)
-    const targetLookAt = new THREE.Vector3(0, 0, 0)
-    const currentLookAt = new THREE.Vector3(0, 0, 0)
-    const targetGroupPos = new THREE.Vector3(0, 0, 0)
-    const targetMeshPos = new THREE.Vector3(0, 0, 0)
-    const unitScaleVec = new THREE.Vector3(1, 1, 1)
-    const targetScaleVec = new THREE.Vector3(1, 1, 1)
-    const groupScaleVec = new THREE.Vector3(1, 1, 1)
-    const startTime = performance.now()
+    const tCam = new THREE.Vector3(0, 0, 7.2), tLook = new THREE.Vector3(), curLook = new THREE.Vector3()
+    const tGroup = new THREE.Vector3(), tPos = new THREE.Vector3(), tScale = new THREE.Vector3(1, 1, 1)
+    const unitV = new THREE.Vector3(1, 1, 1), gScaleV = new THREE.Vector3(1, 1, 1)
+    const t0 = performance.now()
+    const lerp = THREE.MathUtils.lerp
 
-    const applyLayerOpacity = (index, outerTarget, backTarget, coreTarget, fresnelTarget, alphaLerp) => {
-      outerMaterialsRef.current[index].opacity = THREE.MathUtils.lerp(
-        outerMaterialsRef.current[index].opacity,
-        outerTarget,
-        alphaLerp,
-      )
-      backMaterialsRef.current[index].opacity = THREE.MathUtils.lerp(
-        backMaterialsRef.current[index].opacity,
-        backTarget,
-        alphaLerp,
-      )
-      coreMaterialsRef.current[index].opacity = THREE.MathUtils.lerp(
-        coreMaterialsRef.current[index].opacity,
-        coreTarget,
-        alphaLerp,
-      )
-      fresnelMaterialsRef.current[index].uniforms.uOpacity.value = THREE.MathUtils.lerp(
-        fresnelMaterialsRef.current[index].uniforms.uOpacity.value,
-        fresnelTarget,
-        alphaLerp,
-      )
+    const lerpOp = (i, o, b, c, f, k) => {
+      const m = matsRef.current
+      m.outer[i].opacity = lerp(m.outer[i].opacity, o, k)
+      m.back[i].opacity = lerp(m.back[i].opacity, b, k)
+      m.core[i].opacity = lerp(m.core[i].opacity, c, k)
+      m.fresnel[i].uniforms.uOpacity.value = lerp(m.fresnel[i].uniforms.uOpacity.value, f, k)
     }
 
     const animate = () => {
-      if (disposed || isContextLost || !renderer || !scene || !camera || !group) return
+      if (disposed || lost || !renderer || !scene || !camera || !group) return
       rafRef.current = requestAnimationFrame(animate)
-      if (!isVisible) return
+      if (!visible) return
 
-      const maxScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight,
-      )
-      const t = Math.min(1, Math.max(0, window.scrollY / maxScroll))
+      const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+      const t = Math.min(1, Math.max(0, window.scrollY / maxS))
       const aspect = width / Math.max(1, height)
-      const isCompact = aspect < 1.0 || width < 768
-
-      const visibleHalfHeight = 7.2 * Math.tan(THREE.MathUtils.degToRad(40) / 2)
-      const visibleHalfWidth = visibleHalfHeight * aspect
-      const heroAnchorX = isCompact ? 0 : Math.min(2.15, visibleHalfWidth * 0.46)
-      const heroAnchorY = isCompact ? -0.7 : 0
-      const baseScale = isCompact
-        ? Math.min(0.74, Math.max(0.48, visibleHalfWidth * 0.42))
-        : Math.min(1.06, Math.max(0.78, visibleHalfWidth * 0.245))
+      const compact = aspect < 1 || width < 768
+      const halfW = 7.2 * Math.tan(THREE.MathUtils.degToRad(20)) * aspect
+      const ax = compact ? 0 : Math.min(2.15, halfW * 0.46)
+      const ay = compact ? -0.7 : 0
+      const baseS = compact ? Math.min(0.74, Math.max(0.48, halfW * 0.42)) : Math.min(1.06, Math.max(0.78, halfW * 0.245))
 
       mouseRef.current.x += (targetMouseRef.current.x - mouseRef.current.x) * 0.08
       mouseRef.current.y += (targetMouseRef.current.y - mouseRef.current.y) * 0.08
+      const el = reduced ? 0 : (performance.now() - t0) * 0.001
 
-      const elapsed = prefersReduced ? 0 : (performance.now() - startTime) * 0.001
-      const baseOuterOpacity = isCompact ? 0.38 : 0.44
-      const baseBackOpacity = isCompact ? 0.18 : 0.22
-      const baseCoreOpacity = isCompact ? 0.48 : 0.54
-      const baseFresnelOpacity = 1.0
-
-      let targetFov = 40
-      let flareIntensity = 0
+      // Opacidades base (baja estos valores si los quieres aún más transparentes)
+      const oOp = compact ? 0.12 : 0.16
+      const bOp = compact ? 0.06 : 0.08
+      const cOp = compact ? 0.10 : 0.14
+      const fOp = compact ? 0.45 : 0.56
+      let fov = 40, flare = 0
 
       if (t <= 0.25) {
-        // Fase 1: Hero — bloque en L
-        targetGroupPos.set(
-          heroAnchorX,
-          heroAnchorY + Math.sin(elapsed * 1.1) * 0.1,
-          0,
-        )
-        targetCamPos.set(0, 0, 7.2)
-        targetLookAt.set(0, 0, 0)
-        targetFov = 40
-
-        cubesRef.current.forEach((cubeUnit, i) => {
-          const [ox, oy, oz] = L_SHAPE_OFFSETS[i]
-          targetMeshPos.set(ox, oy, oz)
-          cubeUnit.position.lerp(targetMeshPos, 0.08)
-          cubeUnit.rotation.set(
-            elapsed * 0.18 + i * 0.05,
-            elapsed * 0.24 + i * 0.04,
-            0,
-          )
-          cubeUnit.scale.lerp(unitScaleVec, 0.08)
-          applyLayerOpacity(i, baseOuterOpacity, baseBackOpacity, baseCoreOpacity, baseFresnelOpacity, 0.08)
+        tGroup.set(ax, ay + Math.sin(el * 1.1) * 0.1, 0)
+        tCam.set(0, 0, 7.2); tLook.set(0, 0, 0); fov = 40
+        cubesRef.current.forEach((cu, i) => {
+          tPos.set(...L_POS[i]); cu.position.lerp(tPos, 0.08)
+          cu.rotation.set(el * 0.18 + i * 0.05, el * 0.24 + i * 0.04, 0)
+          cu.scale.lerp(unitV, 0.08); lerpOp(i, oOp, bOp, cOp, fOp, 0.08)
         })
       } else if (t <= 0.48) {
-        // Fase 2: ADN — hélice desplegada
-        const p = (t - 0.25) / 0.23
-        const ease = 1 - Math.pow(1 - p, 3)
-
-        targetGroupPos.set(heroAnchorX * (1 - 0.42 * ease), 0.05, 0)
-        targetCamPos.set(0, 0.25, 7.6)
-        targetLookAt.set(0, 0, 0)
-        targetFov = 40
-
-        cubesRef.current.forEach((cubeUnit, i) => {
-          const [lx, ly, lz] = L_SHAPE_OFFSETS[i]
-          const [hx, hy, hz] = HELIX_OFFSETS[i]
-          targetMeshPos.set(
-            THREE.MathUtils.lerp(lx, hx, ease),
-            THREE.MathUtils.lerp(ly, hy, ease),
-            THREE.MathUtils.lerp(lz, hz, ease),
-          )
-          cubeUnit.position.lerp(targetMeshPos, 0.09)
-          cubeUnit.rotation.set(
-            elapsed * 0.3 + i * 0.65,
-            elapsed * 0.38 + i * 0.5,
-            elapsed * 0.18 + i * 0.35,
-          )
-          cubeUnit.scale.lerp(unitScaleVec, 0.08)
-          applyLayerOpacity(i, baseOuterOpacity, baseBackOpacity, baseCoreOpacity, baseFresnelOpacity, 0.08)
+        const ease = 1 - Math.pow(1 - (t - 0.25) / 0.23, 3)
+        tGroup.set(ax * (1 - 0.42 * ease), 0.05, 0)
+        tCam.set(0, 0.25, 7.6); tLook.set(0, 0, 0); fov = 40
+        cubesRef.current.forEach((cu, i) => {
+          const [lx, ly, lz] = L_POS[i], [hx, hy, hz] = H_POS[i]
+          tPos.set(lerp(lx, hx, ease), lerp(ly, hy, ease), lerp(lz, hz, ease))
+          cu.position.lerp(tPos, 0.09)
+          cu.rotation.set(el * 0.3 + i * 0.65, el * 0.38 + i * 0.5, el * 0.18 + i * 0.35)
+          cu.scale.lerp(unitV, 0.08); lerpOp(i, oOp * 0.75, bOp * 0.75, cOp * 0.75, fOp * 0.78, 0.08)
         })
       } else if (t <= 0.65) {
-        // Fase 3: Transición óptica — zoom suave y flare breve
-        const p = (t - 0.48) / 0.17
-        flareIntensity = Math.pow(Math.sin(p * Math.PI), 3)
-
-        targetGroupPos.set(heroAnchorX * 0.35, 0, 0)
-        targetCamPos.set(heroAnchorX * 0.25, 0.15, 4.9)
-        targetLookAt.set(heroAnchorX * 0.25, 0, 0)
-        targetFov = 31
-
-        cubesRef.current.forEach((cubeUnit, i) => {
-          const [hx, hy, hz] = HELIX_OFFSETS[i]
-          targetMeshPos.set(hx * 0.85, hy * 0.85, hz * 0.85)
-          cubeUnit.position.lerp(targetMeshPos, 0.07)
-          cubeUnit.rotation.set(
-            elapsed * 0.42 + i * 0.7,
-            elapsed * 0.52 + i * 0.55,
-            elapsed * 0.22 + i * 0.4,
-          )
-          cubeUnit.scale.lerp(unitScaleVec, 0.08)
-          applyLayerOpacity(i, baseOuterOpacity, baseBackOpacity, baseCoreOpacity, baseFresnelOpacity, 0.08)
+        flare = Math.pow(Math.sin(((t - 0.48) / 0.17) * Math.PI), 3)
+        tGroup.set(ax * 0.35, 0, 0)
+        tCam.set(ax * 0.25, 0.15, 4.9); tLook.set(ax * 0.25, 0, 0); fov = 31
+        cubesRef.current.forEach((cu, i) => {
+          const [hx, hy, hz] = H_POS[i]
+          tPos.set(hx * 0.85, hy * 0.85, hz * 0.85); cu.position.lerp(tPos, 0.07)
+          cu.rotation.set(el * 0.42 + i * 0.7, el * 0.52 + i * 0.55, el * 0.22 + i * 0.4)
+          cu.scale.lerp(unitV, 0.08); lerpOp(i, oOp * 0.85, bOp * 0.85, cOp * 0.85, fOp * 0.85, 0.08)
         })
       } else {
-        // Fase 4: Servicios y resto — 1 cubo principal, otros se alejan y vuelven si subes
-        targetGroupPos.set(0, isCompact ? -0.9 : -0.45, 0)
-        targetCamPos.set(0, 0.2, 7.0)
-        targetLookAt.set(0, -0.25, 0)
-        targetFov = 42
-
-        cubesRef.current.forEach((cubeUnit, i) => {
-          const [dx, dy, dz] = DISPERSE_OFFSETS[i]
-          targetMeshPos.set(dx, dy, dz)
-          cubeUnit.position.lerp(targetMeshPos, 0.06)
-
-          const sTarget = i === 0 ? 1.15 : 0.35
-          targetScaleVec.set(sTarget, sTarget, sTarget)
-          cubeUnit.scale.lerp(targetScaleVec, 0.06)
-
-          applyLayerOpacity(
-            i,
-            i === 0 ? baseOuterOpacity : 0,
-            i === 0 ? baseBackOpacity : 0,
-            i === 0 ? baseCoreOpacity : 0,
-            i === 0 ? baseFresnelOpacity : 0,
-            0.06,
-          )
-
-          cubeUnit.rotation.set(
-            elapsed * 0.28 + i * 0.4,
-            elapsed * 0.36 + i * 0.3,
-            elapsed * 0.14,
-          )
+        tGroup.set(0, compact ? -0.9 : -0.45, 0)
+        tCam.set(0, 0.2, 7.0); tLook.set(0, -0.25, 0); fov = 42
+        cubesRef.current.forEach((cu, i) => {
+          tPos.set(...D_POS[i]); cu.position.lerp(tPos, 0.06)
+          const st = i === 0 ? 1.15 : 0.35; tScale.set(st, st, st); cu.scale.lerp(tScale, 0.06)
+          lerpOp(i, i === 0 ? oOp * 0.78 : 0, i === 0 ? bOp * 0.78 : 0, i === 0 ? cOp * 0.78 : 0, i === 0 ? fOp * 0.78 : 0, 0.06)
+          cu.rotation.set(el * 0.28 + i * 0.4, el * 0.36 + i * 0.3, el * 0.14)
         })
       }
 
-      group.position.lerp(targetGroupPos, 0.07)
-      groupScaleVec.set(baseScale, baseScale, baseScale)
-      group.scale.lerp(groupScaleVec, 0.08)
+      group.position.lerp(tGroup, 0.07)
+      gScaleV.set(baseS, baseS, baseS); group.scale.lerp(gScaleV, 0.08)
+      const pRotY = fine && !reduced ? mouseRef.current.x * 0.14 : 0
+      const pRotX = fine && !reduced ? mouseRef.current.y * 0.1 : 0
+      group.rotation.y = lerp(group.rotation.y, -0.42 + pRotY, 0.06)
+      group.rotation.x = lerp(group.rotation.x, 0.24 + pRotX, 0.06)
+      camera.position.lerp(tCam, 0.06); curLook.lerp(tLook, 0.06); camera.lookAt(curLook)
+      if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = lerp(camera.fov, fov, 0.06); camera.updateProjectionMatrix() }
+      document.documentElement.style.setProperty('--flare-intensity', flare.toFixed(3))
+      renderer.render(scene, camera)
+    }
 
-      const pointerRotY = isFinePointer && !prefersReduced ? mouseRef.
+    const onMove = (e) => {
+      if (!fine || reduced) return
+      targetMouseRef.current.x = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1
+      targetMouseRef.current.y = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1
+    }
+    const onResize = () => {
+      if (!camera || !renderer) return
+      width = container.clientWidth || window.innerWidth
+      height = container.clientHeight || window.innerHeight
+      if (!width || !height) return
+      camera.aspect = width / height; camera.updateProjectionMatrix()
+      renderer.setSize(width, height); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    }
+    const onVis = () => { visible = !document.hidden }
+    const onLost = (e) => { e.preventDefault(); lost = true; if (rafRef.current) cancelAnimationFrame(rafRef.current) }
+    const onRestored = () => { lost = false; if (!disposed) rafRef.current = requestAnimationFrame(animate) }
+
+    try {
+      scene = new THREE.Scene()
+      camera = new THREE.PerspectiveCamera(40, width / Math.max(1, height), 0.1, 100)
+      camera.position.set(0, 0, 7.2); camera.lookAt(0, 0, 0)
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'default' })
+      renderer.setSize(width, height); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+      renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18
+      renderer.setClearColor(0x0a0a0c, 0)
+      dom = renderer.domElement
+      Object.assign(dom.style, { display: 'block', width: '100%', height: '100%', pointerEvents: 'none' })
+      dom.setAttribute('aria-hidden', 'true'); container.appendChild(dom)
+      dom.addEventListener('webglcontextlost', onLost); dom.addEventListener('webglcontextrestored', onRestored)
+
+      try {
+        pmrem = new THREE.PMREMGenerator(renderer); roomEnv = new RoomEnvironment()
+        envRT = pmrem.fromScene(roomEnv, 0.04); scene.environment = envRT.texture
+        if ('environmentIntensity' in scene) scene.environmentIntensity = 1.6
+      } catch (err) { console.warn('CrystalScene: PMREM omitido', err) }
+
+      const env = scene.environment || null
+      const pbr = (o) => new THREE.MeshPhysicalMaterial({ transparent: true, iridescence: 1, envMap: env, depthWrite: false, ...o })
+      outerGeo = new RoundedBoxGeometry(1.18, 1.18, 1.18, 8, 0.19)
+      coreGeo = new RoundedBoxGeometry(0.84, 0.84, 0.84, 6, 0.13)
+      group = new THREE.Group(); group.rotation.set(0.24, -0.42, 0); scene.add(group)
+      cubesRef.current = []; matsRef.current = { outer: [], back: [], core: [], fresnel: [] }
+
+      for (let i = 0; i < 4; i++) {
+        const cu = new THREE.Group(); cu.position.set(...L_POS[i])
+        const backM = pbr({ color: '#1b2c4a', opacity: 0.08, metalness: 0.3, roughness: 0.14, iridescenceIOR: 1.45, iridescenceThicknessRange: [180, 560], envMapIntensity: 1.2, side: THREE.BackSide })
+        const coreM = pbr({ color: '#0e1726', opacity: 0.14, metalness: 0.15, roughness: 0.2, clearcoat: 0.6, clearcoatRoughness: 0.15, iridescence: 0.85, iridescenceIOR: 1.42, envMapIntensity: 1.1, emissive: CORES[i], emissiveIntensity: 0.38 })
+        const outerM = pbr({ color: '#8aa2cc', opacity: 0.16, metalness: 0.08, roughness: 0.05, ior: 1.52, reflectivity: 0.9, clearcoat: 0.9, clearcoatRoughness: 0.04, iridescenceIOR: 1.48, iridescenceThicknessRange: [180, 580], envMapIntensity: 1.55, emissive: '#0a1222', emissiveIntensity: 0.1 })
+        const [cA, cB, cC] = PAL[i]
+        const fresM = new THREE.ShaderMaterial({ uniforms: { uOpacity: { value: 0.56 }, uA: { value: new THREE.Color(cA) }, uB: { value: new THREE.Color(cB) }, uC: { value: new THREE.Color(cC) } }, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
+        const m0 = new THREE.Mesh(outerGeo, backM); m0.renderOrder = 0
+        const m1 = new THREE.Mesh(coreGeo, coreM); m1.renderOrder = 1
+        const m2 = new THREE.Mesh(outerGeo, outerM); m2.renderOrder = 2
+        const m3 = new THREE.Mesh(outerGeo, fresM); m3.renderOrder = 3
+        cu.add(m0, m1, m2, m3); group.add(cu)
+        cubesRef.current.push(cu); matsRef.current.back.push(backM); matsRef.current.core.push(coreM)
+        matsRef.current.outer.push(outerM); matsRef.current.fresnel.push(fresM)
+      }
+
+      const addL = (l, x, y, z) => { l.position.set(x, y, z); scene.add(l) }
+      scene.add(new THREE.AmbientLight(0xffffff, 0.7))
+      addL(new THREE.DirectionalLight(0xffffff, 2.4), 3, 6, 5)
+      addL(new THREE.DirectionalLight(0xdbeafe, 1.5), -4, 2, -5)
+      addL(new THREE.PointLight(0x38bdf8, 34, 26, 1.5), -4.2, 2.5, 4)
+      addL(new THREE.PointLight(0xf43f5e, 30, 26, 1.5), 5, -2.5, 4)
+      addL(new THREE.PointLight(0xfbbf24, 26, 26, 1.5), 0, 4.5, -3)
+
+      window.addEventListener('mousemove', onMove, { passive: true })
+      window.addEventListener('resize', onResize)
+      document.addEventListener('visibilitychange', onVis)
+      console.info('CrystalScene mode: webgl', { width, height, contextLost: Boolean(renderer.getContext?.()?.isContextLost?.()) })
+      rafRef.current = requestAnimationFrame(animate)
+    } catch (err) {
+      console.error('CrystalScene init error — activando fallback CSS:', err)
+      setUseFallback(true)
+    }
+
+    return () => {
+      disposed = true; if (rafRef.current) cancelAnimationFrame(rafRef.current)
+      window.removeEventListener('resize', onResize); window.removeEventListener('mousemove', onMove)
+      document.removeEventListener('visibilitychange', onVis)
+      if (dom) { dom.removeEventListener('webglcontextlost', onLost); dom.removeEventListener('webglcontextrestored', onRestored) }
+      if (group) cubesRef.current.forEach((cu) => group.remove(cu))
+      Object.values(matsRef.current).forEach((arr) => arr.forEach((m) => m.dispose()))
+      cubesRef.current = []; matsRef.current = { outer: [], back: [], core: [], fresnel: [] }
+      coreGeo?.dispose(); outerGeo?.dispose(); envRT?.dispose(); pmrem?.dispose(); roomEnv?.dispose?.()
+      renderer?.dispose(); renderer?.renderLists?.dispose?.()
+      if (dom && dom.parentNode === container) container.removeChild(dom)
+    }
+  }, [])
+
+  if (useFallback) return <CssFallback className={className} />
+  return <div ref={containerRef} className={`fixed inset-0 z-[1] w-screen h-screen pointer-events-none ${className}`} aria-hidden="true" />
+}
