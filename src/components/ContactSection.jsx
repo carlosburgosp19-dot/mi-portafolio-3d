@@ -6,14 +6,14 @@ export function ContactSection() {
   return (
     <section
       id="contacto"
-      className="relative z-10 min-h-[100svh] flex flex-col px-6 pt-24 pb-32 border-t border-border-fine/60"
+      className="relative z-10 min-h-[100svh] flex flex-col px-6 pt-24 pb-32 border-t border-white/10 scroll-mt-24"
     >
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ ease: [0.22, 1, 0.36, 1], duration: 0.8 }}
-        className="max-w-[1000px] mx-auto"
+        className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16"
       >
         {/* Sobre mí */}
         <div className="mb-20 grid md:grid-cols-3 gap-6">
@@ -23,7 +23,7 @@ export function ContactSection() {
               whileInView={{ x: [20, 0], opacity: [0, 1] }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ ease: [0.22, 1, 0.36, 1] }}
-              className="p-6 border border-border-fine/40 rounded-2xl bg-[rgba(255,255,255,0.02)] hover:bg-[rgba(255,255,255,0.04)] transition-colors"
+              className="p-6 border border-white/10 rounded-2xl transition-colors"
             >
               <span className="text-[10px] uppercase tracking-widest text-text-secondary block mb-2">
                 {item.label}
@@ -36,7 +36,7 @@ export function ContactSection() {
         </div>
 
         {/* Cierre de contacto */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10 border-t border-border-fine/60 pt-16">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10 border-t border-white/10 pt-16">
           <div className="lg:w-1/2">
             <p className="text-xs uppercase tracking-[0.32em] text-text-secondary mb-4">
               {CONTACT_BLOCK.kicker}
@@ -52,7 +52,7 @@ export function ContactSection() {
               href={CONTACT_BLOCK.ctaHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-text-main border border-border-fine px-5 py-2 rounded-sm hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
+              className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-text-main border border-white/20 px-5 py-2 rounded-sm hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
             >
               {CONTACT_BLOCK.cta}
               <span>→</span>

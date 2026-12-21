@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
-import { useLenis } from '../hooks/useSmoothScroll'
 import { BRAND, NAV_LINKS, CONTACT } from '../data/content'
+import { scrollToSection } from '../hooks/useSmoothScroll'
 
 export function Navbar() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const lenis = useLenis()
 
   // Transparente → backdrop-blur sutil al hacer scroll (RAF-throttled)
   useEffect(() => {
@@ -25,29 +24,15 @@ export function Navbar() {
   }, [])
 
   const goTo = useCallback(
-    (href, event) => {
-      if (event) event.preventDefault()
+    (href) => {
       setOpen(false)
-      const target = href === '#' ? null : document.querySelector(href)
-      if (lenis) {
-        lenis.scrollTo(target ?? 0, { offset: -80, duration: 1.4 })
-      } else if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' })
-      }
+      scrollToSection(href)
     },
-    [lenis],
+    [],
   )
 
   const toggleMenu = () => {
-    setOpen((prev) => {
-      if (lenis) {
-        if (prev) lenis.start()
-        else lenis.stop()
-      }
-      return !prev
-    })
+    setOpen((prev) => !prev)
   }
 
   return (
@@ -61,7 +46,7 @@ export function Navbar() {
       >
         <div className="mx-auto max-w-[1440px] px-6 h-16 flex items-center justify-between">
           <button
-            onClick={(e) => goTo('#', e)}
+            onClick={() => goTo('#')}
             className="flex items-center gap-2 p-2 hover:opacity-70 transition-opacity focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/50 rounded-sm"
             aria-label="Inicio"
           >
@@ -75,7 +60,7 @@ export function Navbar() {
               <a
                 key={link.href}
                 href={link.href}
-                onClick={(e) => goTo(link.href, e)}
+                onClick={() => goTo(link.href)}
                 className="text-xs uppercase tracking-widest text-text-secondary hover:text-text-main transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/50 rounded-sm"
               >
                 {link.label}
@@ -83,7 +68,7 @@ export function Navbar() {
             ))}
             <a
               href={CONTACT.href}
-              onClick={(e) => goTo(CONTACT.href, e)}
+              onClick={() => goTo(CONTACT.href)}
               className="text-xs uppercase tracking-[0.18em] text-text-main border border-border-fine px-4 py-1.5 rounded-sm transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
             >
               {CONTACT.label}
@@ -111,7 +96,7 @@ export function Navbar() {
             <a
               key={link.href}
               href={link.href}
-              onClick={(e) => goTo(link.href, e)}
+              onClick={() => goTo(link.href)}
               className="hover:text-text-main transition-colors"
             >
               {link.label}
@@ -119,7 +104,7 @@ export function Navbar() {
           ))}
           <a
             href={CONTACT.href}
-            onClick={(e) => goTo(CONTACT.href, e)}
+            onClick={() => goTo(CONTACT.href)}
             className="border border-border-fine px-5 py-2 rounded-sm hover:bg-white/5 transition-colors"
           >
             {CONTACT.label}

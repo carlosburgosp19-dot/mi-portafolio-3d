@@ -17,14 +17,14 @@ export function Hero() {
   return (
     <section
       id="inicio"
-      className="relative z-10 min-h-[100svh] flex flex-col px-6 pt-20 pb-24"
+      className="relative z-10 min-h-[100svh] flex flex-col px-6 pt-20 pb-24 scroll-mt-24"
     >
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ ease: [0.22, 1, 0.36, 1], duration: 0.8 }}
-        className="text-backdrop p-8 max-w-[900px] grid lg:grid-cols-12 gap-8 items-start"
+        className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 grid lg:grid-cols-12 gap-8 items-start"
       >
         <div className="lg:col-span-7">
           <p className="text-xs uppercase tracking-[0.32em] text-text-secondary mb-6">

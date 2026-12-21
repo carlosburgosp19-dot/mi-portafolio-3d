@@ -24,7 +24,7 @@ export class ErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return (
         <div
-          className="fixed inset-0 z-0 pointer-events-none overflow-hidden"
+          className="fixed inset-0 z-[1] pointer-events-none overflow-hidden"
           aria-hidden="true"
         >
           {/* Fallback 3D en CSS puro: cubos translúcidos biselados */}

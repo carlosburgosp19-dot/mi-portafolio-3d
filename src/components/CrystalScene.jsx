@@ -6,7 +6,7 @@ import { useSectionProgress } from '../hooks/useSectionProgress'
 
 /**
  * CrystalScene — escena 3D óptica/prisma con Three.js vanilla (sin R3F).
- * Canvas fixed, trasparente, detrás de la tipografía (z-0).
+ * Canvas fixed, trasparente, detrás de la tipografía (z-[1]).
  * Coreografía sincronizada con las alturas REALES de las secciones.
  *
  * Fases (basadas en progress global 0-1 a través de las secciones rastreadas):
@@ -65,6 +65,14 @@ export function CrystalScene({
     }
 
     if (!webglAvailable) {
+      console.info(
+        'CrystalScene mode:',
+        'css-fallback',
+        'dims:',
+        container.clientWidth,
+        'x',
+        container.clientHeight,
+      )
       throw new Error('WebGL no disponible en este navegador')
     }
 
@@ -77,13 +85,16 @@ export function CrystalScene({
 
     try {
       /* ----------------------------------------------------------
-         1. Escena / Cámara / Renderer (dentro de try/catch por StrictMode)
+         1. Escena / Cámara / Renderer
       ---------------------------------------------------------- */
       scene = new THREE.Scene()
 
-      const aspect = canvas.clientWidth / canvas.clientHeight || 1
-      camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 100)
-      camera.position.set(0, 0, 5)
+      const width = container.clientWidth || window.innerWidth
+      const height = container.clientHeight || window.innerHeight
+      const aspect = width / height || 1
+
+      camera = new THREE.PerspectiveCamera(40, aspect, 0.1, 100)
+      camera.position.set(0, 0, 7.5)
       camera.lookAt(0, 0, 0)
 
       renderer = new THREE.WebGLRenderer({
@@ -92,14 +103,20 @@ export function CrystalScene({
         antialias: true,
         powerPreference: 'default',
       })
-      renderer.setSize(canvas.clientWidth, canvas.clientHeight)
+      renderer.setSize(width, height)
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
       renderer.toneMapping = THREE.ACESFilmicToneMapping
-      renderer.toneMappingExposure = 1.15
+      renderer.toneMappingExposure = 1.25
       renderer.setClearColor(0x0a0a0c, 0)
 
-      // Adjuntar el DOM del renderer al contenedor React (evita problemas de contexto en StrictMode)
-      container.appendChild(renderer.domElement)
+      // Asegurar que el DOM del renderer tenga dimensiones y visibilidad reales
+      const dom = renderer.domElement
+      dom.style.display = 'block'
+      dom.style.width = '100%'
+      dom.style.height = '100%'
+
+      // Adjuntar el DOM del renderer al contenedor React
+      container.appendChild(dom)
 
       // Manejo de contexto WebGL perdido
       canvas.addEventListener('webglcontextlost', (event) => {
@@ -112,7 +129,7 @@ export function CrystalScene({
 
       /* ----------------------------------------------------------
          2. Entorno de estudio (PMREM + RoomEnvironment)
-          try/catch independiente: si falla, seguimos con luces sólidas
+         try/catch independiente: si falla, seguimos con luces sólidas
       ---------------------------------------------------------- */
       try {
         pmremGenerator = new THREE.PMREMGenerator(renderer)
@@ -121,66 +138,63 @@ export function CrystalScene({
         roomEnvironment = new RoomEnvironment() // sin argumentos
         envRenderTarget = pmremGenerator.fromScene(roomEnvironment, 0.04)
         scene.environment = envRenderTarget.texture
-        scene.environmentIntensity = 1.0
+        scene.environmentIntensity = 1.8
       } catch (envErr) {
-        console.warn('Entorno PMREM no disponible, usando luces sólidas:', envErr)
+        console.warn(
+          'Entorno PMREM no disponible, usando luces sólidas:',
+          envErr,
+        )
       }
 
       /* ----------------------------------------------------------
-         3. Material óptico (compartido, clonados por cubo)
+         3. Material óptico (sin transmission alta para no desaparecer)
       ---------------------------------------------------------- */
-      const supportsTransmission = () => {
-        const m = new THREE.MeshPhysicalMaterial({ transmission: 0.5 })
-        return typeof m.transmission !== 'undefined' && m.transmission === 0.5
-      }
-      const hasTransmission = supportsTransmission()
-
       const createMaterial = () => {
-        const base = {
-          color: 0xffffff,
+        const m = new THREE.MeshPhysicalMaterial({
+          color: '#1b2235',
           transparent: true,
-          opacity: isMobileRef.current ? 0.55 : 0.75,
-          ior: 1.45,
-          thickness: 1.2,
-          roughness: 0.06,
-          metalness: 0.05,
+          opacity: isMobileRef.current ? 0.45 : 0.48,
+          metalness: 0.25,
+          roughness: 0.08,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.05,
           iridescence: 1.0,
-          iridescenceIOR: 1.35,
+          iridescenceIOR: 1.4,
           envMap: scene.environment,
-          envMapIntensity: 1.2,
+          envMapIntensity: 1.8,
+          emissive: '#0c1528',
+          emissiveIntensity: 0.35,
+          depthWrite: false,
           side: THREE.DoubleSide,
-        }
-
-        if (hasTransmission) {
-          base.transmission = isMobileRef.current ? 0.70 : 0.92
-        }
-
-        const m = new THREE.MeshPhysicalMaterial(base)
-
-        if (typeof m.dispersion !== 'undefined') {
-          m.dispersion = 2.0 // bordes arcoíris
-        }
-
-        m.userData.outline = new THREE.MeshPhysicalMaterial({
-          color: 0xffffff,
-          transparent: true,
-          opacity: 0.10,
-          side: THREE.BackSide,
         })
+
+        // No usar dispersion (propiedad experimental que puede romper el material)
         return m
       }
 
       /* ----------------------------------------------------------
-         4. Geometría y 4 cubos biselados
+         4. Geometría y 4 cubos biselados + bordes EdgesGeometry
       ---------------------------------------------------------- */
       const radius = isMobileRef.current ? 0.05 : 0.11
       const detail = isMobileRef.current ? 6 : 8
-      const geometry = new RoundedBoxGeometry(1, 1, 1, detail, radius)
+      const geometry = new RoundedBoxGeometry(1.25, 1.25, 1.25, detail, radius)
       geoRef.current = geometry
+
+      const edgesGeo = new THREE.EdgesGeometry(geometry, 15)
 
       const group = new THREE.Group()
       scene.add(group)
       groupRef.current = group
+
+      // Posición del grupo: lado derecho en desktop, centro-inferior en móvil
+      const groupX = isMobileRef.current ? 0 : 1.9
+      const groupY = isMobileRef.current ? -0.3 : 0.1
+      const groupZ = isMobileRef.current ? -1.5 : 0
+      const groupScale = isMobileRef.current ? 0.7 : 1
+      group.position.set(groupX, groupY, groupZ)
+      group.scale.set(groupScale, groupScale, groupScale)
+
+      const borderColors = [0x38bdf8, 0xf43f5e, 0xfbbf24] // cian, magenta, ámbar
 
       for (let i = 0; i < 4; i++) {
         const material = createMaterial()
@@ -190,35 +204,42 @@ export function CrystalScene({
         mesh.castShadow = true
         mesh.receiveShadow = true
 
-        const outlineMesh = new THREE.Mesh(geometry, material.userData.outline)
-        outlineMesh.scale.set(1.03, 1.03, 1.03)
-        outlineMesh.renderOrder = 1
-        mesh.add(outlineMesh)
+        const borderColor = borderColors[i % borderColors.length]
+        const borderMat = new THREE.LineBasicMaterial({
+          color: borderColor,
+          transparent: true,
+          opacity: 0.85,
+          blending: THREE.AdditiveBlending,
+        })
+        const edges = new THREE.LineSegments(edgesGeo, borderMat)
+        edges.scale.set(1.02, 1.02, 1.02)
+        edges.renderOrder = 1
+        mesh.add(edges)
 
         group.add(mesh)
         cubesRef.push(mesh)
       }
 
       /* ----------------------------------------------------------
-         5. Iluminación coloreada + ambiental
+         5. Iluminación coloreada intensa + ambiental
       ---------------------------------------------------------- */
-      const ambient = new THREE.AmbientLight(0xffffff, 0.25)
+      const ambient = new THREE.AmbientLight(0xffffff, 0.35)
       scene.add(ambient)
 
-      const dirLight = new THREE.DirectionalLight(0xffffff, 1.0)
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.5)
       dirLight.position.set(2, 5, 3)
       scene.add(dirLight)
 
-      const lightCyan = new THREE.PointLight(0x56b6ff, 2.0, 18)
-      lightCyan.position.set(-3, 2, 3)
+      const lightCyan = new THREE.PointLight(0x38bdf8, 3.0, 20)
+      lightCyan.position.set(-4, 2, 3)
       scene.add(lightCyan)
 
-      const lightMagenta = new THREE.PointLight(0xff4f9a, 2.0, 18)
-      lightMagenta.position.set(3, -2, 3)
+      const lightMagenta = new THREE.PointLight(0xf43f5e, 3.0, 20)
+      lightMagenta.position.set(4, -2, 3)
       scene.add(lightMagenta)
 
-      const lightAmber = new THREE.PointLight(0xffba6b, 2.0, 18)
-      lightAmber.position.set(0, 4, -3)
+      const lightAmber = new THREE.PointLight(0xfbbf24, 3.0, 20)
+      lightAmber.position.set(0, 4, -4)
       scene.add(lightAmber)
 
       /* ----------------------------------------------------------
@@ -236,8 +257,8 @@ export function CrystalScene({
          7. Resize
       ---------------------------------------------------------- */
       const onResize = () => {
-        const w = canvas.clientWidth
-        const h = canvas.clientHeight
+        const w = container.clientWidth || window.innerWidth
+        const h = container.clientHeight || window.innerHeight
         if (!w || !h) return
         camera.aspect = w / h
         camera.updateProjectionMatrix()
@@ -265,7 +286,16 @@ export function CrystalScene({
         }
         rafRef.current = requestAnimationFrame(animate)
 
-        const t = progress
+        // Progreso protegido contra NaN y división por 0
+        const maxScroll = Math.max(
+          1,
+          document.documentElement.scrollHeight - window.innerHeight,
+        )
+        const targetProgress = Math.min(
+          1,
+          Math.max(0, window.scrollY / maxScroll),
+        )
+        const t = targetProgress
         const s = isMobileRef.current ? 0.65 : 1
 
         mouseRef.current.x +=
@@ -276,7 +306,7 @@ export function CrystalScene({
         const reduced = prefersReducedRef.current
         const time = reduced ? 0 : Date.now()
 
-        /* -------- Fase 1: 0.00 - 0.25 (Hero) -------- */
+        /* -------- Fase 1: 0.00 - 0.25 (Hero) — bloque en L, lado derecho -------- */
         if (t <= 0.25) {
           const floatY = Math.sin(time * 0.0015) * 0.08 * s
           const slowRot = time * 0.0004
@@ -303,18 +333,13 @@ export function CrystalScene({
               )
             }
             mesh.scale.set(s, s, s)
-            mesh.material.opacity = THREE.MathUtils.lerp(
-              mesh.material.opacity,
-              0.75,
-              0.05,
-            )
           })
 
           camera.position.lerp(new THREE.Vector3(3, 1.5, 5), 0.05)
           camera.lookAt(2.8, 0, 0)
         }
 
-        /* -------- Fase 2: 0.25 - 0.45 (ADN) -------- */
+        /* -------- Fase 2: 0.25 - 0.45 (ADN) — desmontaje hélice -------- */
         else if (t <= 0.45) {
           const helix = [
             { x: 1.2, y: 1.0, z: -1.2 },
@@ -347,11 +372,6 @@ export function CrystalScene({
               )
             }
             mesh.scale.set(s, s, s)
-            mesh.material.opacity = THREE.MathUtils.lerp(
-              mesh.material.opacity,
-              0.85,
-              0.05,
-            )
           })
 
           camera.position.lerp(new THREE.Vector3(0.5, 0.5, 5.5), 0.05)
@@ -379,7 +399,7 @@ export function CrystalScene({
           })
         }
 
-        /* -------- Fase 4: 0.62 - 1.00 (Servicios) -------- */
+        /* -------- Fase 4: 0.62 - 1.00 (Servicios) — 1 cubo centro-inferior -------- */
         else {
           const p = (t - 0.62) / 0.38
 
@@ -401,11 +421,6 @@ export function CrystalScene({
                 mesh.rotation.set(slowRot, slowRot * 0.7, slowRot * 0.5)
               }
               mesh.scale.set(s, s, s)
-              mesh.material.opacity = THREE.MathUtils.lerp(
-                mesh.material.opacity,
-                0.9,
-                0.05,
-              )
             } else {
               mesh.position.set(
                 mesh.position.x + (i - 1) * 0.05 * p,
@@ -441,10 +456,33 @@ export function CrystalScene({
       }
 
       rafRef.current = requestAnimationFrame(animate)
+
+      console.info(
+        'CrystalScene mode:',
+        'webgl',
+        'dims:',
+        width,
+        'x',
+        height,
+        'contextLost:',
+        contextLost(renderer),
+      )
     } catch (initErr) {
-      // Si algo falló en la inicialización, lanzar para que ErrorBoundary capture
       console.error('CrystalScene init error:', initErr)
       throw initErr
+    }
+
+    /* ----------------------------------------------------------
+       Helper: saber si el contexto WebGL se perdió
+    ---------------------------------------------------------- */
+    function contextLost(r) {
+      try {
+        return r && r.getContext && r.getContext('webgl')
+          ? r.getContext('webgl').isContextLost()
+          : false
+      } catch {
+        return false
+      }
     }
 
     /* ----------------------------------------------------------
@@ -461,7 +499,6 @@ export function CrystalScene({
       cubesRef.forEach((mesh) => {
         group.remove(mesh)
         if (mesh.material) mesh.material.dispose()
-        if (mesh.userData.outline) mesh.userData.outline.dispose()
       })
       cubesRef.length = 0
       materialsRef.length = 0
@@ -491,10 +528,15 @@ export function CrystalScene({
 
   return (
     <section className={`relative z-10 w-full overflow-hidden ${className}`}>
-      <div ref={containerRef} className="fixed inset-0 w-full h-full pointer-events-none z-0">
+      <div
+        ref={containerRef}
+        className="fixed inset-0 w-screen h-screen pointer-events-none"
+        style={{ zIndex: 0 }}
+      >
         <canvas
           ref={canvasRef}
           className="w-full h-full block pointer-events-none"
+          style={{ display: 'block', width: '100%', height: '100%' }}
           aria-hidden="true"
         />
       </div>

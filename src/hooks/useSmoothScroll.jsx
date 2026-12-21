@@ -4,15 +4,38 @@ import Lenis from 'lenis'
 const LenisContext = createContext({ lenis: null })
 
 /**
+ * Función central de navegación por sección.
+ * Intenta Lenis (window.__lenis) y hace fallback a scroll nativo.
+ */
+export function scrollToSection(id) {
+  if (id === '#') {
+    if (window.__lenis) {
+      window.__lenis.scrollTo(0, { offset: -24 })
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      history.replaceState(null, '', '#')
+    }
+    return
+  }
+  const element = document.querySelector(id)
+  if (!element) return
+  if (window.__lenis) {
+    window.__lenis.scrollTo(element, { offset: -24 })
+  } else {
+    element.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    history.replaceState(null, '', id)
+  }
+}
+
+/**
  * Provider global de Lenis.
  * - Smooth scroll sincronizado con requestAnimationFrame.
  * - Respeta prefers-reduced-motion (sin interpolación si el usuario lo pide).
- * - Expone la instancia por contexto para scrollTo programático.
+ * - Expone la instancia por contexto y en window.__lenis.
  */
 export function SmoothScrollProvider({ children, ...lenisOptions }) {
   const lenisRef = useRef(null)
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps — lenisOptions es estable tras el montaje; volver a ejecutar el efecto reiniciaría Lenis.
   useEffect(() => {
     if (typeof window === 'undefined') return
 
@@ -35,6 +58,7 @@ export function SmoothScrollProvider({ children, ...lenisOptions }) {
     })
 
     lenisRef.current = lenis
+    window.__lenis = lenis
 
     let rafId
     const loop = (time) => {
@@ -47,6 +71,7 @@ export function SmoothScrollProvider({ children, ...lenisOptions }) {
       cancelAnimationFrame(rafId)
       lenis.destroy()
       lenisRef.current = null
+      window.__lenis = null
     }
   }, [])
 
@@ -67,7 +92,6 @@ export function useLenis() {
  * Útil si un subárbol necesita scroll suave sin el provider global.
  */
 export function useSmoothScroll(options = {}) {
-  // eslint-disable-next-line react-hooks/exhaustive-deps — options es estable tras el montaje; volver a ejecutar el efecto reiniciaría Lenis.
   useEffect(() => {
     if (typeof window === 'undefined') return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return

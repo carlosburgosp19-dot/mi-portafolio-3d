@@ -21,7 +21,7 @@ export default function App() {
       {/* Navegación */}
       <Navbar />
 
-      <main className="relative z-10 min-h-[100svh] bg-bg-main">
+      <main className="relative z-10 min-h-[100svh] bg-transparent">
         <Hero />
         <ErrorBoundary>
           <CrystalScene
