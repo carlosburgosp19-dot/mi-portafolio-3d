@@ -62,12 +62,22 @@ export function CrystalScene({ className = '' }) {
 
     let disposed = false, lost = false
     let renderer = null, scene = null, camera = null, group = null
-    let pmrem = null, envRT = null, roomEnv = null, outerGeo = null, coreGeo = null, dom = null
+    let pmrem = null, envRT = null, roomEnv = null, outerGeo = null, coreGeo = null, dom = null, ro = null
     let width = container.clientWidth || window.innerWidth
     let height = container.clientHeight || window.innerHeight
-    let visible = !document.hidden
+    let maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+    let visible = !document.hidden, lastFrame = 0, lastFlare = -1
+
     const fine = window.matchMedia('(pointer: fine)').matches
+    const coarse = window.matchMedia('(pointer: coarse)').matches
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const cores = navigator.hardwareConcurrency
+    const mem = navigator.deviceMemory
+    const saveData = Boolean(navigator.connection?.saveData)
+    const ultraLow = reduced || saveData || (cores && cores <= 4) || (mem && mem <= 2)
+    const lite = ultraLow || coarse || width < 768 || (mem && mem <= 4)
+    const maxDpr = ultraLow ? 1 : lite ? 1.25 : 2
+    const minFrameMs = ultraLow ? 33 : 15
 
     const tCam = new THREE.Vector3(0, 0, 7.2), tLook = new THREE.Vector3(), curLook = new THREE.Vector3()
     const tGroup = new THREE.Vector3(), tPos = new THREE.Vector3(), tScale = new THREE.Vector3(1, 1, 1)
@@ -77,18 +87,23 @@ export function CrystalScene({ className = '' }) {
 
     const lerpOp = (i, o, b, c, f, k) => {
       const m = matsRef.current
-      m.outer[i].opacity = lerp(m.outer[i].opacity, o, k)
-      m.back[i].opacity = lerp(m.back[i].opacity, b, k)
-      m.core[i].opacity = lerp(m.core[i].opacity, c, k)
-      m.fresnel[i].uniforms.uOpacity.value = lerp(m.fresnel[i].uniforms.uOpacity.value, f, k)
+      if (m.outer[i]) m.outer[i].opacity = lerp(m.outer[i].opacity, o, k)
+      if (m.back[i]) m.back[i].opacity = lerp(m.back[i].opacity, b, k)
+      if (m.core[i]) m.core[i].opacity = lerp(m.core[i].opacity, c, k)
+      if (m.fresnel[i]) m.fresnel[i].uniforms.uOpacity.value = lerp(m.fresnel[i].uniforms.uOpacity.value, f, k)
+      const cu = cubesRef.current[i]
+      if (cu) cu.visible = Math.max(m.outer[i]?.opacity || 0, m.fresnel[i]?.uniforms.uOpacity.value || 0) > 0.008
     }
 
-    const animate = () => {
+    const animate = (now = performance.now()) => {
       if (disposed || lost || !renderer || !scene || !camera || !group) return
       rafRef.current = requestAnimationFrame(animate)
-      if (!visible) return
+      if (!visible) { lastFrame = 0; return }
+      if (lastFrame && now - lastFrame < minFrameMs) return
+      const dt = lastFrame ? Math.min(50, now - lastFrame) : 16.67
+      lastFrame = now
+      const ak = (k) => 1 - Math.pow(1 - k, dt / 16.67)
 
-      const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
       const t = Math.min(1, Math.max(0, window.scrollY / maxS))
       const aspect = width / Math.max(1, height)
       const compact = aspect < 1 || width < 768
@@ -97,24 +112,21 @@ export function CrystalScene({ className = '' }) {
       const ay = compact ? -0.7 : 0
       const baseS = compact ? Math.min(0.74, Math.max(0.48, halfW * 0.42)) : Math.min(1.06, Math.max(0.78, halfW * 0.245))
 
-      mouseRef.current.x += (targetMouseRef.current.x - mouseRef.current.x) * 0.08
-      mouseRef.current.y += (targetMouseRef.current.y - mouseRef.current.y) * 0.08
-      const el = reduced ? 0 : (performance.now() - t0) * 0.001
+      mouseRef.current.x += (targetMouseRef.current.x - mouseRef.current.x) * ak(0.08)
+      mouseRef.current.y += (targetMouseRef.current.y - mouseRef.current.y) * ak(0.08)
+      const el = reduced ? 0 : (now - t0) * 0.001
 
-      // Opacidades base (baja estos valores si los quieres aún más transparentes)
-      const oOp = compact ? 0.12 : 0.16
-      const bOp = compact ? 0.06 : 0.08
-      const cOp = compact ? 0.10 : 0.14
-      const fOp = compact ? 0.45 : 0.56
+      const oOp = compact ? 0.12 : 0.16, bOp = compact ? 0.06 : 0.08
+      const cOp = compact ? 0.10 : 0.14, fOp = compact ? 0.45 : 0.56
       let fov = 40, flare = 0
 
       if (t <= 0.25) {
         tGroup.set(ax, ay + Math.sin(el * 1.1) * 0.1, 0)
         tCam.set(0, 0, 7.2); tLook.set(0, 0, 0); fov = 40
         cubesRef.current.forEach((cu, i) => {
-          tPos.set(...L_POS[i]); cu.position.lerp(tPos, 0.08)
+          tPos.set(...L_POS[i]); cu.position.lerp(tPos, ak(0.08))
           cu.rotation.set(el * 0.18 + i * 0.05, el * 0.24 + i * 0.04, 0)
-          cu.scale.lerp(unitV, 0.08); lerpOp(i, oOp, bOp, cOp, fOp, 0.08)
+          cu.scale.lerp(unitV, ak(0.08)); lerpOp(i, oOp, bOp, cOp, fOp, ak(0.08))
         })
       } else if (t <= 0.48) {
         const ease = 1 - Math.pow(1 - (t - 0.25) / 0.23, 3)
@@ -123,9 +135,9 @@ export function CrystalScene({ className = '' }) {
         cubesRef.current.forEach((cu, i) => {
           const [lx, ly, lz] = L_POS[i], [hx, hy, hz] = H_POS[i]
           tPos.set(lerp(lx, hx, ease), lerp(ly, hy, ease), lerp(lz, hz, ease))
-          cu.position.lerp(tPos, 0.09)
+          cu.position.lerp(tPos, ak(0.09))
           cu.rotation.set(el * 0.3 + i * 0.65, el * 0.38 + i * 0.5, el * 0.18 + i * 0.35)
-          cu.scale.lerp(unitV, 0.08); lerpOp(i, oOp * 0.75, bOp * 0.75, cOp * 0.75, fOp * 0.78, 0.08)
+          cu.scale.lerp(unitV, ak(0.08)); lerpOp(i, oOp * 0.75, bOp * 0.75, cOp * 0.75, fOp * 0.78, ak(0.08))
         })
       } else if (t <= 0.65) {
         flare = Math.pow(Math.sin(((t - 0.48) / 0.17) * Math.PI), 3)
@@ -133,33 +145,36 @@ export function CrystalScene({ className = '' }) {
         tCam.set(ax * 0.25, 0.15, 4.9); tLook.set(ax * 0.25, 0, 0); fov = 31
         cubesRef.current.forEach((cu, i) => {
           const [hx, hy, hz] = H_POS[i]
-          tPos.set(hx * 0.85, hy * 0.85, hz * 0.85); cu.position.lerp(tPos, 0.07)
+          tPos.set(hx * 0.85, hy * 0.85, hz * 0.85); cu.position.lerp(tPos, ak(0.07))
           cu.rotation.set(el * 0.42 + i * 0.7, el * 0.52 + i * 0.55, el * 0.22 + i * 0.4)
-          cu.scale.lerp(unitV, 0.08); lerpOp(i, oOp * 0.85, bOp * 0.85, cOp * 0.85, fOp * 0.85, 0.08)
+          cu.scale.lerp(unitV, ak(0.08)); lerpOp(i, oOp * 0.85, bOp * 0.85, cOp * 0.85, fOp * 0.85, ak(0.08))
         })
       } else {
         tGroup.set(0, compact ? -0.9 : -0.45, 0)
         tCam.set(0, 0.2, 7.0); tLook.set(0, -0.25, 0); fov = 42
         cubesRef.current.forEach((cu, i) => {
-          tPos.set(...D_POS[i]); cu.position.lerp(tPos, 0.06)
-          const st = i === 0 ? 1.15 : 0.35; tScale.set(st, st, st); cu.scale.lerp(tScale, 0.06)
-          lerpOp(i, i === 0 ? oOp * 0.78 : 0, i === 0 ? bOp * 0.78 : 0, i === 0 ? cOp * 0.78 : 0, i === 0 ? fOp * 0.78 : 0, 0.06)
-          cu.rotation.set(el * 0.28 + i * 0.4, el * 0.36 + i * 0.3, el * 0.14)
+          tPos.set(...D_POS[i]); cu.position.lerp(tPos, ak(0.06))
+          const st = i === 0 ? 1.15 : 0.35; tScale.set(st, st, st); cu.scale.lerp(tScale, ak(0.06))
+          lerpOp(i, i === 0 ? oOp * 0.78 : 0, i === 0 ? bOp * 0.78 : 0, i === 0 ? cOp * 0.78 : 0, i === 0 ? fOp * 0.78 : 0, ak(0.06))
+          if (cu.visible) cu.rotation.set(el * 0.28 + i * 0.4, el * 0.36 + i * 0.3, el * 0.14)
         })
       }
 
-      group.position.lerp(tGroup, 0.07)
-      gScaleV.set(baseS, baseS, baseS); group.scale.lerp(gScaleV, 0.08)
+      group.position.lerp(tGroup, ak(0.07))
+      gScaleV.set(baseS, baseS, baseS); group.scale.lerp(gScaleV, ak(0.08))
       const pRotY = fine && !reduced ? mouseRef.current.x * 0.14 : 0
       const pRotX = fine && !reduced ? mouseRef.current.y * 0.1 : 0
-      group.rotation.y = lerp(group.rotation.y, -0.42 + pRotY, 0.06)
-      group.rotation.x = lerp(group.rotation.x, 0.24 + pRotX, 0.06)
-      camera.position.lerp(tCam, 0.06); curLook.lerp(tLook, 0.06); camera.lookAt(curLook)
-      if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = lerp(camera.fov, fov, 0.06); camera.updateProjectionMatrix() }
-      document.documentElement.style.setProperty('--flare-intensity', flare.toFixed(3))
+      group.rotation.y = lerp(group.rotation.y, -0.42 + pRotY, ak(0.06))
+      group.rotation.x = lerp(group.rotation.x, 0.24 + pRotX, ak(0.06))
+      camera.position.lerp(tCam, ak(0.06)); curLook.lerp(tLook, ak(0.06)); camera.lookAt(curLook)
+      if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = lerp(camera.fov, fov, ak(0.06)); camera.updateProjectionMatrix() }
+
+      const fRound = Math.round(flare * 1000) / 1000
+      if (fRound !== lastFlare) { lastFlare = fRound; document.documentElement.style.setProperty('--flare-intensity', fRound.toFixed(3)) }
       renderer.render(scene, camera)
     }
 
+    const updateBounds = () => { maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight) }
     const onMove = (e) => {
       if (!fine || reduced) return
       targetMouseRef.current.x = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1
@@ -169,20 +184,21 @@ export function CrystalScene({ className = '' }) {
       if (!camera || !renderer) return
       width = container.clientWidth || window.innerWidth
       height = container.clientHeight || window.innerHeight
+      updateBounds()
       if (!width || !height) return
       camera.aspect = width / height; camera.updateProjectionMatrix()
-      renderer.setSize(width, height); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+      renderer.setSize(width, height); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr))
     }
-    const onVis = () => { visible = !document.hidden }
+    const onVis = () => { visible = !document.hidden; if (visible) lastFrame = 0 }
     const onLost = (e) => { e.preventDefault(); lost = true; if (rafRef.current) cancelAnimationFrame(rafRef.current) }
-    const onRestored = () => { lost = false; if (!disposed) rafRef.current = requestAnimationFrame(animate) }
+    const onRestored = () => { lost = false; lastFrame = 0; if (!disposed) rafRef.current = requestAnimationFrame(animate) }
 
     try {
       scene = new THREE.Scene()
       camera = new THREE.PerspectiveCamera(40, width / Math.max(1, height), 0.1, 100)
       camera.position.set(0, 0, 7.2); camera.lookAt(0, 0, 0)
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'default' })
-      renderer.setSize(width, height); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !ultraLow, powerPreference: lite ? 'low-power' : 'default' })
+      renderer.setSize(width, height); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr))
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18
       renderer.setClearColor(0x0a0a0c, 0)
       dom = renderer.domElement
@@ -190,47 +206,61 @@ export function CrystalScene({ className = '' }) {
       dom.setAttribute('aria-hidden', 'true'); container.appendChild(dom)
       dom.addEventListener('webglcontextlost', onLost); dom.addEventListener('webglcontextrestored', onRestored)
 
-      try {
-        pmrem = new THREE.PMREMGenerator(renderer); roomEnv = new RoomEnvironment()
-        envRT = pmrem.fromScene(roomEnv, 0.04); scene.environment = envRT.texture
-        if ('environmentIntensity' in scene) scene.environmentIntensity = 1.6
-      } catch (err) { console.warn('CrystalScene: PMREM omitido', err) }
+      if (!lite) {
+        try {
+          pmrem = new THREE.PMREMGenerator(renderer); roomEnv = new RoomEnvironment()
+          envRT = pmrem.fromScene(roomEnv, 0.04); scene.environment = envRT.texture
+          if ('environmentIntensity' in scene) scene.environmentIntensity = 1.6
+        } catch (err) { console.warn('CrystalScene: PMREM omitido', err) }
+      }
 
       const env = scene.environment || null
       const pbr = (o) => new THREE.MeshPhysicalMaterial({ transparent: true, iridescence: 1, envMap: env, depthWrite: false, ...o })
-      outerGeo = new RoundedBoxGeometry(1.18, 1.18, 1.18, 8, 0.19)
-      coreGeo = new RoundedBoxGeometry(0.84, 0.84, 0.84, 6, 0.13)
+      outerGeo = new RoundedBoxGeometry(1.18, 1.18, 1.18, lite ? 3 : 6, 0.19)
+      if (!lite) coreGeo = new RoundedBoxGeometry(0.84, 0.84, 0.84, 4, 0.13)
       group = new THREE.Group(); group.rotation.set(0.24, -0.42, 0); scene.add(group)
       cubesRef.current = []; matsRef.current = { outer: [], back: [], core: [], fresnel: [] }
 
       for (let i = 0; i < 4; i++) {
         const cu = new THREE.Group(); cu.position.set(...L_POS[i])
-        const backM = pbr({ color: '#1b2c4a', opacity: 0.08, metalness: 0.3, roughness: 0.14, iridescenceIOR: 1.45, iridescenceThicknessRange: [180, 560], envMapIntensity: 1.2, side: THREE.BackSide })
-        const coreM = pbr({ color: '#0e1726', opacity: 0.14, metalness: 0.15, roughness: 0.2, clearcoat: 0.6, clearcoatRoughness: 0.15, iridescence: 0.85, iridescenceIOR: 1.42, envMapIntensity: 1.1, emissive: CORES[i], emissiveIntensity: 0.38 })
-        const outerM = pbr({ color: '#8aa2cc', opacity: 0.16, metalness: 0.08, roughness: 0.05, ior: 1.52, reflectivity: 0.9, clearcoat: 0.9, clearcoatRoughness: 0.04, iridescenceIOR: 1.48, iridescenceThicknessRange: [180, 580], envMapIntensity: 1.55, emissive: '#0a1222', emissiveIntensity: 0.1 })
+        const outerM = lite
+          ? new THREE.MeshStandardMaterial({ color: '#8aa2cc', transparent: true, opacity: 0.16, metalness: 0.35, roughness: 0.14, emissive: CORES[i], emissiveIntensity: 0.42, depthWrite: false })
+          : pbr({ color: '#8aa2cc', opacity: 0.16, metalness: 0.08, roughness: 0.05, ior: 1.52, reflectivity: 0.9, clearcoat: 0.9, clearcoatRoughness: 0.04, iridescenceIOR: 1.48, iridescenceThicknessRange: [180, 580], envMapIntensity: 1.55, emissive: '#0a1222', emissiveIntensity: 0.1 })
         const [cA, cB, cC] = PAL[i]
         const fresM = new THREE.ShaderMaterial({ uniforms: { uOpacity: { value: 0.56 }, uA: { value: new THREE.Color(cA) }, uB: { value: new THREE.Color(cB) }, uC: { value: new THREE.Color(cC) } }, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
-        const m0 = new THREE.Mesh(outerGeo, backM); m0.renderOrder = 0
-        const m1 = new THREE.Mesh(coreGeo, coreM); m1.renderOrder = 1
+        if (!lite) {
+          const backM = pbr({ color: '#1b2c4a', opacity: 0.08, metalness: 0.3, roughness: 0.14, iridescenceIOR: 1.45, iridescenceThicknessRange: [180, 560], envMapIntensity: 1.2, side: THREE.BackSide })
+          const coreM = pbr({ color: '#0e1726', opacity: 0.14, metalness: 0.15, roughness: 0.2, clearcoat: 0.6, clearcoatRoughness: 0.15, iridescence: 0.85, iridescenceIOR: 1.42, envMapIntensity: 1.1, emissive: CORES[i], emissiveIntensity: 0.38 })
+          const m0 = new THREE.Mesh(outerGeo, backM); m0.renderOrder = 0
+          const m1 = new THREE.Mesh(coreGeo, coreM); m1.renderOrder = 1
+          cu.add(m0, m1); matsRef.current.back.push(backM); matsRef.current.core.push(coreM)
+        }
         const m2 = new THREE.Mesh(outerGeo, outerM); m2.renderOrder = 2
         const m3 = new THREE.Mesh(outerGeo, fresM); m3.renderOrder = 3
-        cu.add(m0, m1, m2, m3); group.add(cu)
-        cubesRef.current.push(cu); matsRef.current.back.push(backM); matsRef.current.core.push(coreM)
-        matsRef.current.outer.push(outerM); matsRef.current.fresnel.push(fresM)
+        cu.add(m2, m3); group.add(cu)
+        cubesRef.current.push(cu); matsRef.current.outer.push(outerM); matsRef.current.fresnel.push(fresM)
       }
 
       const addL = (l, x, y, z) => { l.position.set(x, y, z); scene.add(l) }
-      scene.add(new THREE.AmbientLight(0xffffff, 0.7))
-      addL(new THREE.DirectionalLight(0xffffff, 2.4), 3, 6, 5)
-      addL(new THREE.DirectionalLight(0xdbeafe, 1.5), -4, 2, -5)
-      addL(new THREE.PointLight(0x38bdf8, 34, 26, 1.5), -4.2, 2.5, 4)
-      addL(new THREE.PointLight(0xf43f5e, 30, 26, 1.5), 5, -2.5, 4)
-      addL(new THREE.PointLight(0xfbbf24, 26, 26, 1.5), 0, 4.5, -3)
+      if (lite) {
+        scene.add(new THREE.AmbientLight(0xffffff, 0.85))
+        addL(new THREE.DirectionalLight(0xffffff, 2.2), 3, 6, 5)
+        addL(new THREE.DirectionalLight(0x38bdf8, 1.4), -4, 2, 3)
+        addL(new THREE.DirectionalLight(0xf43f5e, 1.0), 4, -2, 2)
+      } else {
+        scene.add(new THREE.AmbientLight(0xffffff, 0.7))
+        addL(new THREE.DirectionalLight(0xffffff, 2.4), 3, 6, 5)
+        addL(new THREE.DirectionalLight(0xdbeafe, 1.5), -4, 2, -5)
+        addL(new THREE.PointLight(0x38bdf8, 34, 26, 1.5), -4.2, 2.5, 4)
+        addL(new THREE.PointLight(0xf43f5e, 30, 26, 1.5), 5, -2.5, 4)
+        addL(new THREE.PointLight(0xfbbf24, 26, 26, 1.5), 0, 4.5, -3)
+      }
 
+      if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(updateBounds); ro.observe(document.body) }
       window.addEventListener('mousemove', onMove, { passive: true })
       window.addEventListener('resize', onResize)
       document.addEventListener('visibilitychange', onVis)
-      console.info('CrystalScene mode: webgl', { width, height, contextLost: Boolean(renderer.getContext?.()?.isContextLost?.()) })
+      console.info('CrystalScene mode: webgl', { tier: ultraLow ? 'ultra-low' : lite ? 'lite' : 'full', dpr: Math.min(window.devicePixelRatio || 1, maxDpr) })
       rafRef.current = requestAnimationFrame(animate)
     } catch (err) {
       console.error('CrystalScene init error — activando fallback CSS:', err)
@@ -238,12 +268,13 @@ export function CrystalScene({ className = '' }) {
     }
 
     return () => {
-      disposed = true; if (rafRef.current) cancelAnimationFrame(rafRef.current)
+      disposed = true; if (rafRef.current) cancelAnimationFrame(rafRef.current); ro?.disconnect()
       window.removeEventListener('resize', onResize); window.removeEventListener('mousemove', onMove)
       document.removeEventListener('visibilitychange', onVis)
       if (dom) { dom.removeEventListener('webglcontextlost', onLost); dom.removeEventListener('webglcontextrestored', onRestored) }
+      document.documentElement.style.setProperty('--flare-intensity', '0')
       if (group) cubesRef.current.forEach((cu) => group.remove(cu))
-      Object.values(matsRef.current).forEach((arr) => arr.forEach((m) => m.dispose()))
+      Object.values(matsRef.current).forEach((arr) => arr.forEach((m) => m?.dispose()))
       cubesRef.current = []; matsRef.current = { outer: [], back: [], core: [], fresnel: [] }
       coreGeo?.dispose(); outerGeo?.dispose(); envRT?.dispose(); pmrem?.dispose(); roomEnv?.dispose?.()
       renderer?.dispose(); renderer?.renderLists?.dispose?.()

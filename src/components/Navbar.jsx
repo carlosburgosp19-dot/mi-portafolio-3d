@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { BRAND, NAV_LINKS, CONTACT } from '../data/content'
 import { scrollToSection } from '../hooks/useSmoothScroll'
+import { SoundToggle } from './SoundToggle'
 
 export function Navbar() {
   const [open, setOpen] = useState(false)
@@ -55,34 +56,39 @@ export function Navbar() {
             </span>
           </button>
 
-          <div className="hidden md:flex items-center gap-6">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => goTo(link.href)}
-                className="text-xs uppercase tracking-widest text-text-secondary hover:text-text-main transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/50 rounded-sm"
-              >
-                {link.label}
-              </a>
-            ))}
+          <div className="flex items-center gap-3 md:gap-6">
+            <div className="hidden md:flex items-center gap-6">
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => goTo(link.href)}
+                  className="text-xs uppercase tracking-widest text-text-secondary hover:text-text-main transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/50 rounded-sm"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+
+            <SoundToggle />
+
             <a
               href={CONTACT.href}
               onClick={() => goTo(CONTACT.href)}
-              className="text-xs uppercase tracking-[0.18em] text-text-main border border-border-fine px-4 py-1.5 rounded-sm transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
+              className="hidden md:inline-flex items-center text-xs uppercase tracking-[0.18em] text-text-main border border-border-fine px-4 py-1.5 rounded-sm transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
             >
               {CONTACT.label}
             </a>
-          </div>
 
-          <button
-            onClick={toggleMenu}
-            className="md:hidden p-2 text-text-main hover:opacity-70 transition-opacity focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/50 rounded-sm"
-            aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
-            aria-expanded={open}
-          >
-            {open ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
-          </button>
+            <button
+              onClick={toggleMenu}
+              className="md:hidden p-2 text-text-main hover:opacity-70 transition-opacity focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/50 rounded-sm"
+              aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
+              aria-expanded={open}
+            >
+              {open ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
+            </button>
+          </div>
         </div>
       </div>
 
