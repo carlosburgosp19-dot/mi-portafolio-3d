@@ -12,7 +12,7 @@ export function ChromaticVignette() {
   return (
     <div className="fixed inset-0 pointer-events-none z-0" aria-hidden="true">
       <div
-        className="absolute inset-0 w-[220vw] h-[220vw] -translate-x-1/2 -translate-y-1/2"
+        className="absolute inset-0 w-full h-full"
         style={{ background }}
       />
     </div>
