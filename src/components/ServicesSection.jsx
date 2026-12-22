@@ -5,26 +5,26 @@ export function ServicesSection() {
   return (
     <section
       id="servicios"
-      className="relative z-10 min-h-[100svh] flex flex-col px-6 pt-24 pb-16 border-t border-white/10 scroll-mt-24"
+      className="relative z-10 min-h-[80svh] flex items-center px-6 py-28 scroll-mt-24"
     >
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ ease: [0.22, 1, 0.36, 1], duration: 0.8 }}
-        className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 grid md:grid-cols-3 gap-12"
+        className="w-full max-w-[1280px] mx-auto grid md:grid-cols-3 gap-12"
       >
         {SERVICES.map((service) => (
           <motion.div
             key={service.number}
-            whileHover={{ y: -6 }}
+            whileHover={{ y: -4 }}
             transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-            className="relative p-8 border-t border-white/10 rounded-2xl transition-colors duration-300"
+            className="space-y-4"
           >
-            <span className="text-[11px] uppercase tracking-widest text-text-secondary font-medium block mb-4">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.025em] text-[#8052ff] block">
               {service.number} / {service.title}
             </span>
-            <p className="text-sm text-text-secondary leading-relaxed">
+            <p className="text-body-light text-[#bdbdbd]">
               {service.description}
             </p>
           </motion.div>

@@ -1,20 +1,8 @@
-/**
- * Sutil viñeta cromática radial en las esquinas (azul/violeta/ámbar),
- * muy difuminada, opacidad máxima 0.12, fija detrás del contenido.
- */
 export function ChromaticVignette() {
-  const background =
-    'radial-gradient(ellipse at top left, var(--vignette-blue) 0%, transparent 55%), ' +
-    'radial-gradient(ellipse at top right, var(--vignette-purple) 0%, transparent 55%), ' +
-    'radial-gradient(ellipse at bottom left, var(--vignette-amber) 0%, transparent 55%), ' +
-    'radial-gradient(ellipse at bottom right, var(--vignette-purple) 0%, transparent 55%)'
-
   return (
-    <div className="fixed inset-0 pointer-events-none z-0" aria-hidden="true">
-      <div
-        className="absolute inset-0 w-full h-full"
-        style={{ background }}
-      />
-    </div>
+    <div
+      className="fixed inset-0 pointer-events-none z-0 bg-[#000000]"
+      aria-hidden="true"
+    />
   )
 }

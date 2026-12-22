@@ -13,7 +13,7 @@ export function SoundToggle({ className = '' }) {
       aria-pressed={enabled}
       aria-label={enabled ? 'Desactivar sonido' : 'Activar sonido'}
       title={enabled ? 'Silenciar efectos' : 'Activar efectos de sonido'}
-      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/15 bg-white/[0.03] hover:bg-white/[0.08] hover:border-white/30 text-[10px] font-medium tracking-[0.18em] uppercase text-white/75 hover:text-white transition-colors cursor-pointer ${className}`}
+      className={`inline-flex items-center gap-2 text-[12px] font-semibold tracking-[0.025em] uppercase text-[#9a9a9a] hover:text-[#ffffff] transition-colors cursor-pointer bg-transparent border-0 p-1 ${className}`}
     >
       <style>{`
         @keyframes eqBar {
@@ -26,13 +26,11 @@ export function SoundToggle({ className = '' }) {
           <span
             key={idx}
             className={`w-[2px] h-full rounded-full origin-bottom transition-colors ${
-              enabled ? 'bg-sky-300' : 'bg-white/40'
+              enabled ? 'bg-[#8052ff]' : 'bg-[#9a9a9a]'
             }`}
             style={
               enabled
-                ? {
-                    animation: `eqBar 0.9s ease-in-out ${idx * 0.16}s infinite`,
-                  }
+                ? { animation: `eqBar 0.9s ease-in-out ${idx * 0.16}s infinite` }
                 : { transform: 'scaleY(0.35)' }
             }
           />

@@ -6,61 +6,59 @@ export function ProjectsSection() {
   return (
     <section
       id="proyectos"
-      className="relative z-10 min-h-[100svh] flex flex-col px-6 pt-16 pb-32 border-t border-white/10 scroll-mt-24"
+      className="relative z-10 min-h-[100svh] flex items-center px-6 py-28 scroll-mt-24"
     >
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ ease: [0.22, 1, 0.36, 1], duration: 0.8 }}
-        className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16"
+        className="w-full max-w-[1280px] mx-auto"
       >
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 mb-14">
-          <div className="lg:w-1/2">
-            <h2 className="text-heading-2 mb-3 leading-none">
-              Un proceso poco convencional genera resultados distintos{' '}
-              <SquareCursor className="ml-1" />
-            </h2>
-          </div>
+        <div className="max-w-[780px] mb-20">
+          <h2 className="text-heading-2">
+            Un proceso poco convencional genera resultados distintos
+            <SquareCursor className="ml-2" />
+          </h2>
         </div>
 
-        {/* Lista vertical de proyectos */}
-        <div className="space-y-0">
+        <div className="space-y-16">
           {PROJECTS.map((project) => (
             <motion.div
               key={project.title}
-              whileHover={{ x: 8 }}
+              whileHover={{ x: 6 }}
               transition={{ duration: 0.2 }}
-              className="border-b border-white/10 pb-10 pt-8 last:border-0 last:pb-0 group"
+              className="grid md:grid-cols-12 gap-6 items-start"
             >
-              <div className="flex flex-col md:flex-row md:items-baseline gap-4 mb-3">
-                <h3 className="text-base font-semibold text-text-main group-hover:text-text-main transition-colors tracking-tight">
-                  {project.title}
-                </h3>
-                <span className="text-[10px] uppercase tracking-widest text-text-secondary/60 ml-auto md:ml-0">
+              <div className="md:col-span-5">
+                <span className="text-[12px] uppercase tracking-[0.025em] text-[#8052ff] block mb-2">
                   {project.role}
                 </span>
+                <h3 className="text-[27px] font-normal leading-tight text-[#ffffff]">
+                  {project.title}
+                </h3>
               </div>
-              <p className="text-xs text-text-secondary leading-relaxed max-w-md">
-                {project.description}
-              </p>
-              <p className="text-[10px] uppercase tracking-widest text-text-secondary mt-2">
-                {project.stack}
-              </p>
+              <div className="md:col-span-7 space-y-2">
+                <p className="text-body-light text-[#bdbdbd] max-w-[520px]">
+                  {project.description}
+                </p>
+                <p className="text-[12px] uppercase tracking-[0.025em] text-[#ffb829]">
+                  {project.stack}
+                </p>
+              </div>
             </motion.div>
           ))}
         </div>
 
-        {/* Franja tecnologías / capacidades estilo logo wall */}
-        <div className="mt-20 border-t border-white/10 pt-12">
-          <p className="text-[10px] uppercase tracking-widest text-text-secondary mb-10">
+        <div className="mt-24">
+          <p className="text-[12px] uppercase tracking-[0.025em] text-[#9a9a9a] mb-8">
             Tecnologías · Capacidades
           </p>
-          <div className="flex flex-wrap justify-center gap-8 md:gap-16 opacity-60 grayscale">
+          <div className="flex flex-wrap gap-x-10 gap-y-4">
             {[...TECHNOLOGIES, ...CAPABILITIES].map((item) => (
               <span
                 key={item}
-                className="text-xs text-text-main/60 hover:text-text-main transition-colors"
+                className="text-[14px] font-semibold uppercase tracking-[0.025em] text-[#9a9a9a] hover:text-[#ffffff] transition-colors"
               >
                 {item}
               </span>

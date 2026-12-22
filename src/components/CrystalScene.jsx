@@ -1,286 +1,496 @@
-import { useEffect, useRef, useState } from 'react'
-import * as THREE from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+﻿import { useEffect, useRef } from 'react'
 
-const L_POS = [[-0.62, 0.62, -0.22], [-0.62, -0.62, -0.22], [0.62, -0.62, -0.22], [0.62, -0.62, 1.02]]
-const H_POS = [[1.25, 1.05, -0.65], [-1.12, 0.42, 0.3], [0.72, -0.88, 0.98], [-1.32, -0.32, -0.62]]
-const D_POS = [[0, 0, 0], [3.9, -1.9, -3.4], [-4.1, -1.3, -3.8], [3.1, 2.3, -4.2]]
-const CORES = [0x09273f, 0x330d20, 0x332108, 0x1a1842]
-const PAL = [
-  [0x38bdf8, 0xa78bfa, 0xfbbf24],
-  [0xf43f5e, 0x38bdf8, 0xfbbf24],
-  [0xfbbf24, 0xf43f5e, 0x38bdf8],
-  [0x818cf8, 0x38bdf8, 0xf43f5e],
+const REGION_COLORS = [
+  '#ffffff', '#e0e7ff', '#c4b5fd', '#8052ff', '#a855f7', '#e040fb',
+  '#ffb829', '#f97316', '#15846e', '#34d399', '#38bdf8', '#6366f1',
+]
+const COLOR_COUNT = REGION_COLORS.length
+
+// posX / posY / scale / fade ajustados para dejar cada texto 100% libre
+// mode: 0 = Cerebro, 1 = Dispersión, 2 = Bombilla, 3 = Tierra, 4 = Prisma
+const SECTION_CONFIG = [
+  { id: 'inicio', posX: 0.72, posY: 0.50, fade: 1.0, mode: 0, rotY: -0.25, scale: 0.42 },
+  { id: 'enfoque', posX: 0.25, posY: 0.50, fade: 0.95, mode: 0, rotY: 0.55, scale: 0.40 },
+  { id: 'manifiesto', posX: 0.50, posY: 0.50, fade: 0.34, mode: 1, rotY: 0.0, scale: 0.52 },
+  { id: 'servicios', posX: 0.50, posY: 0.27, fade: 0.72, mode: 2, rotY: 0.12, scale: 0.24 },
+  { id: 'proyectos', posX: 0.84, posY: 0.52, fade: 0.55, mode: 3, rotY: 0.0, scale: 0.34 },
+  { id: 'contacto', posX: 0.65, posY: 0.62, fade: 0.78, mode: 4, rotY: 0.18, scale: 0.24 },
 ]
 
-const VERT = `varying vec3 vN, vV;
-void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0);
-vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz);
-gl_Position = projectionMatrix * mv; }`
+const lerp = (a, b, t) => a + (b - a) * t
 
-const FRAG = `uniform float uOpacity; uniform vec3 uA, uB, uC; varying vec3 vN, vV;
-void main(){ vec3 n = normalize(vN), v = normalize(vV);
-float rim = max(1.0 - clamp(abs(dot(n,v)),0.0,1.0), 0.0001);
-float f = pow(rim,2.4), s = pow(rim,5.5);
-vec3 p = mix(mix(uA,uB,clamp(n.x*0.5+0.5,0.0,1.0)), uC, clamp(n.y*0.5+0.5,0.0,1.0)*0.5);
-gl_FragColor = vec4(p*(f*0.85)+vec3(0.86,0.92,1.0)*(s*1.05), clamp((f*0.55+s*0.7)*uOpacity,0.0,1.0)); }`
+function generateBrain(count) {
+  const pts = []
+  const pickColor = (x, y) => {
+    if (y > 0.12 && x > 0.05) return Math.random() < 0.65 ? 6 : 7
+    if (x < -0.25 && y < 0.05) return Math.random() < 0.55 ? 1 : 2
+    if (y < -0.22) return Math.random() < 0.6 ? 3 : 4
+    if (x > 0.22 && y < 0.05) return Math.random() < 0.55 ? 5 : 4
+    if (y > 0.05 && x < 0.05) return Math.random() < 0.5 ? 10 : 1
+    return Math.random() < 0.5 ? 3 : 11
+  }
+  const add = (n, fn) => {
+    for (let i = 0; i < n; i++) {
+      const p = fn()
+      pts.push({ x: p.x, y: p.y, z: p.z, c: pickColor(p.x, p.y) })
+    }
+  }
+  add(Math.round(count * 0.78), () => {
+    const theta = Math.random() * Math.PI * 2
+    const outline = Math.random() < 0.78
+    const radial = outline ? 0.87 + Math.random() * 0.13 : Math.pow(Math.random(), 0.52) * 0.87
+    let x = Math.cos(theta) * 0.94
+    let y = Math.sin(theta) * 0.66 - 0.1
+    if (y > 0.2) y = 0.2 + (y - 0.2) * 0.28
+    if (x < -0.5) x *= 0.92
+    if (x > 0.25 && y > -0.25) x *= 1.03
+    y -= Math.exp(-Math.pow((x + 0.08) / 0.24, 2)) * (y > 0.05 ? 0.09 : 0)
+    const fold = 1 + 0.03 * Math.sin(theta * 10 + x * 3) * Math.cos(y * 7)
+    x *= radial * fold
+    y *= radial * fold
+    const side = Math.random() < 0.5 ? -1 : 1
+    const zShell = Math.sqrt(Math.max(0.04, 1 - (x * x) / 1.08 - (y * y) / 0.78))
+    return { x, y, z: side * (0.1 + zShell * 0.42 * (0.5 + Math.random() * 0.5)) }
+  })
+  add(Math.round(count * 0.14), () => {
+    const u = Math.random() * Math.PI * 2
+    const v = Math.acos(2 * Math.random() - 1)
+    const r = Math.random() < 0.82 ? 0.86 + Math.random() * 0.14 : Math.pow(Math.random(), 0.5) * 0.86
+    const stripe = 1 + 0.035 * Math.sin(Math.sin(v) * 18)
+    return {
+      x: 0.45 + Math.sin(v) * Math.cos(u) * 0.29 * r * stripe,
+      y: 0.3 + Math.sin(v) * Math.sin(u) * 0.19 * r * stripe,
+      z: Math.cos(v) * 0.27 * r,
+    }
+  })
+  add(count - pts.length, () => {
+    const h = Math.random()
+    const a = Math.random() * Math.PI * 2
+    const rad = 0.095 - h * 0.025 + (h < 0.3 ? 0.022 : 0)
+    return { x: 0.12 + h * 0.14 + Math.cos(a) * rad, y: 0.26 + h * 0.48, z: Math.sin(a) * rad }
+  })
+  return pts.slice(0, count)
+}
 
-function CssFallback() {
-  const cubes = [[-45, -45, 0, '#38bdf8'], [-45, 45, 0, '#f43f5e'], [45, 45, 0, '#fbbf24'], [45, 45, 90, '#818cf8']]
-  const faces = ['translateZ(41px)', 'rotateY(180deg) translateZ(41px)', 'rotateY(90deg) translateZ(41px)', 'rotateY(-90deg) translateZ(41px)', 'rotateX(90deg) translateZ(41px)', 'rotateX(-90deg) translateZ(41px)']
-  return (
-    <div className={`fixed inset-0 z-[1] w-screen h-screen pointer-events-none overflow-hidden`} aria-hidden="true">
-      <style>{`@keyframes cSpin{0%{transform:rotateX(-20deg) rotateY(-28deg)}50%{transform:rotateX(-12deg) rotateY(152deg) translateY(-14px)}100%{transform:rotateX(-20deg) rotateY(332deg)}}`}</style>
-      <div className="absolute left-1/2 bottom-[14%] -translate-x-1/2 md:left-auto md:bottom-auto md:right-[14%] md:top-[42%] md:translate-x-0 md:-translate-y-1/2" style={{ perspective: '1100px' }}>
-        <div style={{ position: 'relative', width: 82, height: 82, transformStyle: 'preserve-3d', animation: 'cSpin 22s linear infinite' }}>
-          {cubes.map(([x, y, z, c], i) => (
-            <div key={i} style={{ position: 'absolute', inset: 0, transformStyle: 'preserve-3d', transform: `translate3d(${x}px,${y}px,${z}px)` }}>
-              {faces.map((tr, j) => (
-                <div key={j} style={{ position: 'absolute', inset: 0, transform: tr, borderRadius: 14, border: `1.5px solid ${c}`, opacity: 0.3, background: 'linear-gradient(135deg,rgba(255,255,255,0.12),rgba(14,22,38,0.28))' }} />
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
+function generateScatter(count) {
+  return Array.from({ length: count }, () => ({
+    x: (Math.random() - 0.5) * 4.2,
+    y: (Math.random() - 0.5) * 2.6,
+    z: (Math.random() - 0.5) * 2.2,
+    c: Math.floor(Math.random() * COLOR_COUNT),
+  }))
+}
+
+function generateLightbulb(count) {
+  const pts = []
+  const bulbCount = Math.round(count * 0.78)
+  const baseCount = count - bulbCount
+  for (let i = 0; i < bulbCount; i++) {
+    const t = Math.random()
+    const angle = Math.random() * Math.PI * 2
+    let r, y
+    if (t < 0.72) {
+      const phi = (t / 0.72) * Math.PI * 0.78
+      r = Math.sin(phi) * 0.64
+      y = -0.34 - Math.cos(phi) * 0.62
+    } else {
+      const nt = (t - 0.72) / 0.28
+      r = lerp(0.41, 0.24, nt)
+      y = lerp(0.14, 0.56, nt)
+    }
+    const shell = Math.random() < 0.85 ? 0.92 + Math.random() * 0.08 : Math.pow(Math.random(), 0.5) * 0.92
+    const c = y < -0.35 ? (Math.random() < 0.6 ? 1 : 0) : y < 0.1 ? (Math.random() < 0.5 ? 2 : 3) : Math.random() < 0.55 ? 4 : 6
+    pts.push({ x: Math.cos(angle) * r * shell, y, z: Math.sin(angle) * r * shell, c })
+  }
+  for (let i = 0; i < baseCount; i++) {
+    const h = i / Math.max(1, baseCount)
+    const angle = Math.random() * Math.PI * 2
+    const groove = 1 + 0.08 * Math.sin(h * Math.PI * 7)
+    const r = (h > 0.8 ? lerp(0.22, 0.08, (h - 0.8) / 0.2) : 0.23) * groove
+    pts.push({ x: Math.cos(angle) * r, y: 0.58 + h * 0.34, z: Math.sin(angle) * r, c: Math.random() < 0.6 ? 6 : 7 })
+  }
+  return pts.slice(0, count)
+}
+
+function isLand(lat, lon) {
+  if (lat < -68) return 'ice'
+  if (lat > 62 && lon > -62 && lon < -18) return 'ice'
+  if (lat > 52 && lat < 71 && lon > -162 && lon < -62) return 'land'
+  if (lat > 30 && lat <= 52 && lon > -125 && lon < -68) return 'land'
+  if (lat > 14 && lat <= 30 && lon > -114 && lon < -84) return 'land'
+  if (lat > 8 && lat <= 16 && lon > -86 && lon < -76) return 'land'
+  if (lat > -8 && lat <= 11 && lon > -79 && lon < -36) return 'land'
+  if (lat > -26 && lat <= -8 && lon > -76 && lon < -38) return 'land'
+  if (lat > -55 && lat <= -26 && lon > -74 && lon < -55 - (Math.abs(lat) - 26) * 0.36) return 'land'
+  if (lat > 36 && lat < 70 && lon > -10 && lon < 38 && !(lat > 54 && lat < 60 && lon > 8 && lon < 20)) return 'land'
+  if (lat > 12 && lat <= 36 && lon > -17 && lon < 48) return 'land'
+  if (lat > -8 && lat <= 12 && lon > 9 && lon < 50) return 'land'
+  if (lat > -35 && lat <= -8 && lon > 14 && lon < 38) return 'land'
+  if (lat > 42 && lat < 73 && lon >= 38 && lon < 168) return 'land'
+  if (lat > 20 && lat <= 42 && lon > 42 && lon < 126) return 'land'
+  if (lat > 8 && lat <= 22 && lon > 72 && lon < 107) return 'land'
+  if (lat > 28 && lat < 46 && lon >= 126 && lon < 146) return 'land'
+  if (lat > -39 && lat < -12 && lon > 113 && lon < 153) return 'land'
+  return 'ocean'
+}
+
+function generateEarth(count) {
+  const pts = []
+  const R = 0.92
+  const cosT = Math.cos(0.24)
+  const sinT = Math.sin(0.24)
+  const rows = 46
+  for (let rIdx = 0; rIdx < rows; rIdx++) {
+    const lat = -82 + (rIdx / (rows - 1)) * 164
+    const cols = Math.max(8, Math.round(Math.cos((lat * Math.PI) / 180) * 102))
+    for (let cIdx = 0; cIdx < cols; cIdx++) {
+      const lon = -180 + (cIdx / cols) * 360
+      const region = isLand(lat, lon)
+      if (region === 'ocean' && Math.random() > 0.04) continue
+      const phi = ((90 - lat) * Math.PI) / 180
+      const theta = ((lon + 115) * Math.PI) / 180
+      const rx = -R * Math.sin(phi) * Math.cos(theta)
+      const ry = R * Math.cos(phi)
+      const rz = R * Math.sin(phi) * Math.sin(theta)
+      let c = 10
+      if (region === 'ice') c = 0
+      else if (region === 'ocean') c = 11
+      else if (lon < -30) c = lat > 12 ? 6 : 8
+      else if (lat > 35 && lon < 40) c = 3
+      else if (lat < 35 && lon < 50) c = 6
+      else c = Math.random() < 0.5 ? 5 : 9
+      pts.push({ x: rx * cosT - ry * sinT, y: rx * sinT + ry * cosT, z: rz, c })
+    }
+  }
+  if (pts.length > count) {
+    const step = pts.length / count
+    return Array.from({ length: count }, (_, i) => pts[Math.floor(i * step)])
+  }
+  while (pts.length < count) {
+    const src = pts[Math.floor(Math.random() * pts.length)]
+    pts.push({ x: src.x + (Math.random() - 0.5) * 0.02, y: src.y + (Math.random() - 0.5) * 0.02, z: src.z + (Math.random() - 0.5) * 0.02, c: src.c })
+  }
+  return pts
+}
+
+function generatePrism(count) {
+  return Array.from({ length: count }, (_, i) => {
+    const half = i % 2 === 0 ? -1 : 1
+    const u = Math.random()
+    const v = Math.random() * u
+    const y = lerp(-0.78, 0.78, u)
+    const x = half * (0.04 + v * 0.72)
+    const z = (Math.random() - 0.5) * 0.28 * (1 - Math.abs(y) * 0.5)
+    return { x, y, z, c: half < 0 ? (y > 0 ? 6 : 7) : y > 0 ? 3 : 10 }
+  })
+}
+
+// 1 cos + 1 sin por triángulo (3x más rápido en móvil y PC)
+const S3_HALF = 0.8660254
+function traceTriangle(ctx, x, y, size, angle) {
+  const ca = Math.cos(angle) * size
+  const sa = Math.sin(angle) * size
+  const hCa = ca * 0.5
+  const hSa = sa * 0.5
+  const sCa = ca * S3_HALF
+  const sSa = sa * S3_HALF
+  ctx.moveTo(x + sa, y - ca)
+  ctx.lineTo(x + sCa - hSa, y + sSa + hCa)
+  ctx.lineTo(x - sCa - hSa, y - sSa + hCa)
+  ctx.closePath()
 }
 
 export function CrystalScene() {
-  const containerRef = useRef(null)
-  const rafRef = useRef(null)
-  const cubesRef = useRef([])
-  const matsRef = useRef({ outer: [], back: [], core: [], fresnel: [] })
-  const mouseRef = useRef({ x: 0, y: 0 })
-  const targetMouseRef = useRef({ x: 0, y: 0 })
-  const [useFallback, setUseFallback] = useState(false)
+  const canvasRef = useRef(null)
 
   useEffect(() => {
-    const container = containerRef.current
-    if (!container) return
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d', { alpha: true })
+    if (!ctx) return
 
-    let disposed = false, lost = false
-    let renderer = null, scene = null, camera = null, group = null
-    let pmrem = null, envRT = null, roomEnv = null, outerGeo = null, coreGeo = null, dom = null, ro = null
-    let width = container.clientWidth || window.innerWidth
-    let height = container.clientHeight || window.innerHeight
-    let maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
-    let visible = !document.hidden, lastFrame = 0, lastFlare = -1
-
-    const fine = window.matchMedia('(pointer: fine)').matches
-    const coarse = window.matchMedia('(pointer: coarse)').matches
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const cores = navigator.hardwareConcurrency
-    const mem = navigator.deviceMemory
-    const saveData = Boolean(navigator.connection?.saveData)
-    const ultraLow = reduced || saveData || (cores && cores <= 4) || (mem && mem <= 2)
-    const lite = ultraLow || coarse || width < 768 || (mem && mem <= 4)
-    const maxDpr = ultraLow ? 1 : lite ? 1.25 : 2
-    const minFrameMs = ultraLow ? 33 : 15
+    const isTouch = window.matchMedia('(pointer: coarse)').matches
+    const lowEnd = isTouch || (navigator.hardwareConcurrency || 4) <= 4
+    let rafId = null
+    let hidden = document.hidden
+    let width = window.innerWidth
+    let height = window.innerHeight
+    const dpr = Math.min(window.devicePixelRatio || 1, isTouch ? 1.25 : 1.5)
 
-    const tCam = new THREE.Vector3(0, 0, 7.2), tLook = new THREE.Vector3(), curLook = new THREE.Vector3()
-    const tGroup = new THREE.Vector3(), tPos = new THREE.Vector3(), tScale = new THREE.Vector3(1, 1, 1)
-    const unitV = new THREE.Vector3(1, 1, 1), gScaleV = new THREE.Vector3(1, 1, 1)
-    const t0 = performance.now()
-    const lerp = THREE.MathUtils.lerp
-
-    const lerpOp = (i, o, b, c, f, k) => {
-      const m = matsRef.current
-      if (m.outer[i]) m.outer[i].opacity = lerp(m.outer[i].opacity, o, k)
-      if (m.back[i]) m.back[i].opacity = lerp(m.back[i].opacity, b, k)
-      if (m.core[i]) m.core[i].opacity = lerp(m.core[i].opacity, c, k)
-      if (m.fresnel[i]) m.fresnel[i].uniforms.uOpacity.value = lerp(m.fresnel[i].uniforms.uOpacity.value, f, k)
-      const cu = cubesRef.current[i]
-      if (cu) cu.visible = Math.max(m.outer[i]?.opacity || 0, m.fresnel[i]?.uniforms.uOpacity.value || 0) > 0.008
+    const setSize = () => {
+      width = window.innerWidth
+      height = window.innerHeight
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
+      canvas.style.width = `${width}px`
+      canvas.style.height = `${height}px`
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
+    setSize()
 
-    const animate = (now = performance.now()) => {
-      if (disposed || lost || !renderer || !scene || !camera || !group) return
-      rafRef.current = requestAnimationFrame(animate)
-      if (!visible) { lastFrame = 0; return }
-      if (lastFrame && now - lastFrame < minFrameMs) return
-      const dt = lastFrame ? Math.min(50, now - lastFrame) : 16.67
-      lastFrame = now
-      const ak = (k) => 1 - Math.pow(1 - k, dt / 16.67)
+    const isMobile = width < 768
+    const count = isMobile ? 700 : lowEnd ? 1200 : 1800
+    const ambientCount = isMobile ? 28 : 65
 
-      const t = Math.min(1, Math.max(0, window.scrollY / maxS))
-      const aspect = width / Math.max(1, height)
-      const compact = aspect < 1 || width < 768
-      const halfW = 7.2 * Math.tan(THREE.MathUtils.degToRad(20)) * aspect
-      const ax = compact ? 0 : Math.min(2.15, halfW * 0.46)
-      const ay = compact ? -0.7 : 0
-      const baseS = compact ? Math.min(0.74, Math.max(0.48, halfW * 0.42)) : Math.min(1.06, Math.max(0.78, halfW * 0.245))
+    const shapes = [
+      generateBrain(count),
+      generateScatter(count),
+      generateLightbulb(count),
+      generateEarth(count),
+      generatePrism(count),
+    ]
 
-      mouseRef.current.x += (targetMouseRef.current.x - mouseRef.current.x) * ak(0.08)
-      mouseRef.current.y += (targetMouseRef.current.y - mouseRef.current.y) * ak(0.08)
-      const el = reduced ? 0 : (now - t0) * 0.001
+    const particles = Array.from({ length: count }, (_, i) => ({
+      x: shapes[0][i].x,
+      y: shapes[0][i].y,
+      z: shapes[0][i].z,
+      ox: 0,
+      oy: 0,
+      vx: 0,
+      vy: 0,
+      size: (isMobile ? 1.65 : 1.35) + Math.random() * 1.75,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.012,
+      phase: Math.random() * Math.PI * 2,
+    }))
 
-      const oOp = compact ? 0.12 : 0.16, bOp = compact ? 0.06 : 0.08
-      const cOp = compact ? 0.10 : 0.14, fOp = compact ? 0.45 : 0.56
-      let fov = 40, flare = 0
+    const ambient = Array.from({ length: ambientCount }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.0001,
+      vy: (Math.random() - 0.5) * 0.0001,
+      size: 2.2 + Math.random() * 3.2,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.006,
+      c: i % COLOR_COUNT,
+    }))
 
-      if (t <= 0.25) {
-        tGroup.set(ax, ay + Math.sin(el * 1.1) * 0.1, 0)
-        tCam.set(0, 0, 7.2); tLook.set(0, 0, 0); fov = 40
-        cubesRef.current.forEach((cu, i) => {
-          tPos.set(...L_POS[i]); cu.position.lerp(tPos, ak(0.08))
-          cu.rotation.set(el * 0.18 + i * 0.05, el * 0.24 + i * 0.04, 0)
-          cu.scale.lerp(unitV, ak(0.08)); lerpOp(i, oOp, bOp, cOp, fOp, ak(0.08))
-        })
-      } else if (t <= 0.48) {
-        const ease = 1 - Math.pow(1 - (t - 0.25) / 0.23, 3)
-        tGroup.set(ax * (1 - 0.42 * ease), 0.05, 0)
-        tCam.set(0, 0.25, 7.6); tLook.set(0, 0, 0); fov = 40
-        cubesRef.current.forEach((cu, i) => {
-          const [lx, ly, lz] = L_POS[i], [hx, hy, hz] = H_POS[i]
-          tPos.set(lerp(lx, hx, ease), lerp(ly, hy, ease), lerp(lz, hz, ease))
-          cu.position.lerp(tPos, ak(0.09))
-          cu.rotation.set(el * 0.3 + i * 0.65, el * 0.38 + i * 0.5, el * 0.18 + i * 0.35)
-          cu.scale.lerp(unitV, ak(0.08)); lerpOp(i, oOp * 0.75, bOp * 0.75, cOp * 0.75, fOp * 0.78, ak(0.08))
-        })
-      } else if (t <= 0.65) {
-        flare = Math.pow(Math.sin(((t - 0.48) / 0.17) * Math.PI), 3)
-        tGroup.set(ax * 0.35, 0, 0)
-        tCam.set(ax * 0.25, 0.15, 4.9); tLook.set(ax * 0.25, 0, 0); fov = 31
-        cubesRef.current.forEach((cu, i) => {
-          const [hx, hy, hz] = H_POS[i]
-          tPos.set(hx * 0.85, hy * 0.85, hz * 0.85); cu.position.lerp(tPos, ak(0.07))
-          cu.rotation.set(el * 0.42 + i * 0.7, el * 0.52 + i * 0.55, el * 0.22 + i * 0.4)
-          cu.scale.lerp(unitV, ak(0.08)); lerpOp(i, oOp * 0.85, bOp * 0.85, cOp * 0.85, fOp * 0.85, ak(0.08))
-        })
-      } else {
-        tGroup.set(0, compact ? -0.9 : -0.45, 0)
-        tCam.set(0, 0.2, 7.0); tLook.set(0, -0.25, 0); fov = 42
-        cubesRef.current.forEach((cu, i) => {
-          tPos.set(...D_POS[i]); cu.position.lerp(tPos, ak(0.06))
-          const st = i === 0 ? 1.15 : 0.35; tScale.set(st, st, st); cu.scale.lerp(tScale, ak(0.06))
-          lerpOp(i, i === 0 ? oOp * 0.78 : 0, i === 0 ? bOp * 0.78 : 0, i === 0 ? cOp * 0.78 : 0, i === 0 ? fOp * 0.78 : 0, ak(0.06))
-          if (cu.visible) cu.rotation.set(el * 0.28 + i * 0.4, el * 0.36 + i * 0.3, el * 0.14)
-        })
+    const backBuckets = Array.from({ length: COLOR_COUNT }, () => [])
+    const frontBuckets = Array.from({ length: COLOR_COUNT }, () => [])
+    const popBucket = []
+    const ambientBuckets = Array.from({ length: COLOR_COUNT }, () => [])
+
+    // Detectar sección solo al hacer scroll/resize (cero layout thrashing por frame)
+    let activeConfig = SECTION_CONFIG[0]
+    let scrollTicking = false
+    const updateActiveSection = () => {
+      scrollTicking = false
+      const midY = height * 0.5
+      let best = SECTION_CONFIG[0]
+      let bestDist = Infinity
+      for (let i = 0; i < SECTION_CONFIG.length; i++) {
+        const cfg = SECTION_CONFIG[i]
+        const el = document.getElementById(cfg.id)
+        if (!el) continue
+        const rect = el.getBoundingClientRect()
+        const dist = Math.abs(rect.top + rect.height * 0.5 - midY)
+        if (dist < bestDist) {
+          bestDist = dist
+          best = cfg
+        }
       }
-
-      group.position.lerp(tGroup, ak(0.07))
-      gScaleV.set(baseS, baseS, baseS); group.scale.lerp(gScaleV, ak(0.08))
-      const pRotY = fine && !reduced ? mouseRef.current.x * 0.14 : 0
-      const pRotX = fine && !reduced ? mouseRef.current.y * 0.1 : 0
-      group.rotation.y = lerp(group.rotation.y, -0.42 + pRotY, ak(0.06))
-      group.rotation.x = lerp(group.rotation.x, 0.24 + pRotX, ak(0.06))
-      camera.position.lerp(tCam, ak(0.06)); curLook.lerp(tLook, ak(0.06)); camera.lookAt(curLook)
-      if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = lerp(camera.fov, fov, ak(0.06)); camera.updateProjectionMatrix() }
-
-      const fRound = Math.round(flare * 1000) / 1000
-      if (fRound !== lastFlare) { lastFlare = fRound; document.documentElement.style.setProperty('--flare-intensity', fRound.toFixed(3)) }
-      renderer.render(scene, camera)
+      activeConfig = best
     }
+    const onScroll = () => {
+      if (!scrollTicking) {
+        scrollTicking = true
+        requestAnimationFrame(updateActiveSection)
+      }
+    }
+    updateActiveSection()
 
-    const updateBounds = () => { maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight) }
+    let t = 0
+    let curPosX = 0.72
+    let curPosY = 0.5
+    let curFade = 1.0
+    let curRotY = -0.25
+    let curScale = 0.42
+    const mouse = { x: -9999, y: -9999, nx: 0, ny: 0, active: false }
+
     const onMove = (e) => {
-      if (!fine || reduced) return
-      targetMouseRef.current.x = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1
-      targetMouseRef.current.y = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1
+      mouse.x = e.clientX
+      mouse.y = e.clientY
+      mouse.nx = (e.clientX / Math.max(1, width)) * 2 - 1
+      mouse.ny = (e.clientY / Math.max(1, height)) * 2 - 1
+      mouse.active = true
+    }
+    const onLeave = () => {
+      mouse.active = false
+      mouse.x = -9999
+      mouse.y = -9999
     }
     const onResize = () => {
-      if (!camera || !renderer) return
-      width = container.clientWidth || window.innerWidth
-      height = container.clientHeight || window.innerHeight
-      updateBounds()
-      if (!width || !height) return
-      camera.aspect = width / height; camera.updateProjectionMatrix()
-      renderer.setSize(width, height); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr))
+      setSize()
+      updateActiveSection()
     }
-    const onVis = () => { visible = !document.hidden; if (visible) lastFrame = 0 }
-    const onLost = (e) => { e.preventDefault(); lost = true; if (rafRef.current) cancelAnimationFrame(rafRef.current) }
-    const onRestored = () => { lost = false; lastFrame = 0; if (!disposed) rafRef.current = requestAnimationFrame(animate) }
+    const onVisibility = () => {
+      hidden = document.hidden
+      if (!hidden && !reduced && !rafId) rafId = requestAnimationFrame(render)
+    }
 
-    try {
-      scene = new THREE.Scene()
-      camera = new THREE.PerspectiveCamera(40, width / Math.max(1, height), 0.1, 100)
-      camera.position.set(0, 0, 7.2); camera.lookAt(0, 0, 0)
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !ultraLow, powerPreference: lite ? 'low-power' : 'default' })
-      renderer.setSize(width, height); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr))
-      renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18
-      renderer.setClearColor(0x0a0a0c, 0)
-      dom = renderer.domElement
-      Object.assign(dom.style, { display: 'block', width: '100%', height: '100%', pointerEvents: 'none' })
-      dom.setAttribute('aria-hidden', 'true'); container.appendChild(dom)
-      dom.addEventListener('webglcontextlost', onLost); dom.addEventListener('webglcontextrestored', onRestored)
+    const render = () => {
+      rafId = null
+      if (hidden) return
 
-      if (!lite) {
-        try {
-          pmrem = new THREE.PMREMGenerator(renderer); roomEnv = new RoomEnvironment()
-          envRT = pmrem.fromScene(roomEnv, 0.04); scene.environment = envRT.texture
-          if ('environmentIntensity' in scene) scene.environmentIntensity = 1.6
-        } catch (err) { console.warn('CrystalScene: PMREM omitido', err) }
+      ctx.clearRect(0, 0, width, height)
+      if (!reduced) t += 0.0028
+
+      const active = activeConfig
+      const targetShape = shapes[active.mode]
+      const compact = width < 768
+
+      curPosX = lerp(curPosX, compact ? 0.5 : active.posX, 0.07)
+      curPosY = lerp(curPosY, compact ? 0.68 : active.posY, 0.07)
+      curFade = lerp(curFade, compact ? Math.min(active.fade, 0.42) : active.fade, 0.07)
+      curRotY = lerp(curRotY, active.rotY, 0.06)
+      curScale = lerp(curScale, compact ? Math.min(active.scale, 0.34) : active.scale, 0.06)
+
+      const targetCx = width * curPosX
+      const cy = height * curPosY
+      const scale = Math.min(width, height) * curScale
+
+      const rotY = curRotY + Math.sin(t * 0.7) * 0.06 + (isTouch ? 0 : mouse.nx * 0.2)
+      const rotX = 0.06 + Math.sin(t * 0.5) * 0.04 + (isTouch ? 0 : mouse.ny * 0.12)
+      const cosY = Math.cos(rotY)
+      const sinY = Math.sin(rotY)
+      const cosX = Math.cos(rotX)
+      const sinX = Math.sin(rotX)
+
+      const repulseRadius = isTouch ? 0 : 115
+      const repulseRadiusSq = repulseRadius * repulseRadius
+
+      for (let c = 0; c < COLOR_COUNT; c++) {
+        backBuckets[c].length = 0
+        frontBuckets[c].length = 0
+        ambientBuckets[c].length = 0
       }
+      popBucket.length = 0
 
-      const env = scene.environment || null
-      const pbr = (o) => new THREE.MeshPhysicalMaterial({ transparent: true, iridescence: 1, envMap: env, depthWrite: false, ...o })
-      outerGeo = new RoundedBoxGeometry(1.18, 1.18, 1.18, lite ? 3 : 6, 0.19)
-      if (!lite) coreGeo = new RoundedBoxGeometry(0.84, 0.84, 0.84, 4, 0.13)
-      group = new THREE.Group(); group.rotation.set(0.24, -0.42, 0); scene.add(group)
-      cubesRef.current = []; matsRef.current = { outer: [], back: [], core: [], fresnel: [] }
-
-      for (let i = 0; i < 4; i++) {
-        const cu = new THREE.Group(); cu.position.set(...L_POS[i])
-        const outerM = lite
-          ? new THREE.MeshStandardMaterial({ color: '#8aa2cc', transparent: true, opacity: 0.16, metalness: 0.35, roughness: 0.14, emissive: CORES[i], emissiveIntensity: 0.42, depthWrite: false })
-          : pbr({ color: '#8aa2cc', opacity: 0.16, metalness: 0.08, roughness: 0.05, ior: 1.52, reflectivity: 0.9, clearcoat: 0.9, clearcoatRoughness: 0.04, iridescenceIOR: 1.48, iridescenceThicknessRange: [180, 580], envMapIntensity: 1.55, emissive: '#0a1222', emissiveIntensity: 0.1 })
-        const [cA, cB, cC] = PAL[i]
-        const fresM = new THREE.ShaderMaterial({ uniforms: { uOpacity: { value: 0.56 }, uA: { value: new THREE.Color(cA) }, uB: { value: new THREE.Color(cB) }, uC: { value: new THREE.Color(cC) } }, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
-        if (!lite) {
-          const backM = pbr({ color: '#1b2c4a', opacity: 0.08, metalness: 0.3, roughness: 0.14, iridescenceIOR: 1.45, iridescenceThicknessRange: [180, 560], envMapIntensity: 1.2, side: THREE.BackSide })
-          const coreM = pbr({ color: '#0e1726', opacity: 0.14, metalness: 0.15, roughness: 0.2, clearcoat: 0.6, clearcoatRoughness: 0.15, iridescence: 0.85, iridescenceIOR: 1.42, envMapIntensity: 1.1, emissive: CORES[i], emissiveIntensity: 0.38 })
-          const m0 = new THREE.Mesh(outerGeo, backM); m0.renderOrder = 0
-          const m1 = new THREE.Mesh(coreGeo, coreM); m1.renderOrder = 1
-          cu.add(m0, m1); matsRef.current.back.push(backM); matsRef.current.core.push(coreM)
+      for (let i = 0; i < ambientCount; i++) {
+        const a = ambient[i]
+        if (!reduced) {
+          a.x = (a.x + a.vx + 1) % 1
+          a.y = (a.y + a.vy + 1) % 1
+          a.angle += a.spin
         }
-        const m2 = new THREE.Mesh(outerGeo, outerM); m2.renderOrder = 2
-        const m3 = new THREE.Mesh(outerGeo, fresM); m3.renderOrder = 3
-        cu.add(m2, m3); group.add(cu)
-        cubesRef.current.push(cu); matsRef.current.outer.push(outerM); matsRef.current.fresnel.push(fresM)
+        ambientBuckets[a.c].push(a.x * width, a.y * height, a.size, a.angle)
       }
 
-      const addL = (l, x, y, z) => { l.position.set(x, y, z); scene.add(l) }
-      if (lite) {
-        scene.add(new THREE.AmbientLight(0xffffff, 0.85))
-        addL(new THREE.DirectionalLight(0xffffff, 2.2), 3, 6, 5)
-        addL(new THREE.DirectionalLight(0x38bdf8, 1.4), -4, 2, 3)
-        addL(new THREE.DirectionalLight(0xf43f5e, 1.0), 4, -2, 2)
-      } else {
-        scene.add(new THREE.AmbientLight(0xffffff, 0.7))
-        addL(new THREE.DirectionalLight(0xffffff, 2.4), 3, 6, 5)
-        addL(new THREE.DirectionalLight(0xdbeafe, 1.5), -4, 2, -5)
-        addL(new THREE.PointLight(0x38bdf8, 34, 26, 1.5), -4.2, 2.5, 4)
-        addL(new THREE.PointLight(0xf43f5e, 30, 26, 1.5), 5, -2.5, 4)
-        addL(new THREE.PointLight(0xfbbf24, 26, 26, 1.5), 0, 4.5, -3)
+      const step = active.mode === 1 ? 3 : 1
+      for (let i = 0; i < count; i += step) {
+        const p = particles[i]
+        const tgt = targetShape[i]
+
+        p.x += (tgt.x - p.x) * 0.08
+        p.y += (tgt.y - p.y) * 0.08
+        p.z += (tgt.z - p.z) * 0.08
+
+        const x0 = p.x
+        const y0 = p.y
+        const z0 = p.z
+
+        const x1 = x0 * cosY - z0 * sinY
+        const z1 = x0 * sinY + z0 * cosY
+        const y2 = y0 * cosX - z1 * sinX
+        const z2 = y0 * sinX + z1 * cosX
+
+        const depth = 2.6 / (2.6 + z2)
+        const baseX = targetCx + x1 * scale * depth
+        const baseY = cy + y2 * scale * depth
+
+        let popFactor = 0
+        if (!isTouch && mouse.active && !reduced) {
+          const dx = baseX + p.ox - mouse.x
+          const dy = baseY + p.oy - mouse.y
+          const distSq = dx * dx + dy * dy
+          if (distSq < repulseRadiusSq && distSq > 0.01) {
+            const dist = Math.sqrt(distSq)
+            popFactor = 1 - dist / repulseRadius
+            const force = popFactor * 2.0
+            p.vx += (dx / dist) * force
+            p.vy += (dy / dist) * force
+          }
+        }
+
+        if (!isTouch) {
+          p.vx += -p.ox * 0.06
+          p.vy += -p.oy * 0.06
+          p.vx *= 0.84
+          p.vy *= 0.84
+          p.ox += p.vx
+          p.oy += p.vy
+        }
+
+        if (!reduced) p.angle += p.spin
+
+        const sx = baseX + p.ox
+        const sy = baseY + p.oy
+        const sz = p.size * depth * (1 + popFactor * 1.65)
+
+        if (popFactor > 0.32) popBucket.push(sx, sy, sz, p.angle)
+        else (z2 > 0 ? backBuckets[tgt.c] : frontBuckets[tgt.c]).push(sx, sy, sz, p.angle)
       }
 
-      if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(updateBounds); ro.observe(document.body) }
-      window.addEventListener('mousemove', onMove, { passive: true })
-      window.addEventListener('resize', onResize)
-      document.addEventListener('visibilitychange', onVis)
-      rafRef.current = requestAnimationFrame(animate)
-    } catch (err) {
-      console.error('CrystalScene init error — activando fallback CSS:', err)
-      setUseFallback(true)
+      ctx.lineWidth = 1.05
+      const drawBuckets = (buckets, alpha) => {
+        ctx.globalAlpha = alpha
+        for (let c = 0; c < COLOR_COUNT; c++) {
+          const list = buckets[c]
+          if (!list.length) continue
+          ctx.strokeStyle = REGION_COLORS[c]
+          ctx.beginPath()
+          for (let j = 0; j < list.length; j += 4) {
+            traceTriangle(ctx, list[j], list[j + 1], list[j + 2], list[j + 3])
+          }
+          ctx.stroke()
+        }
+      }
+
+      drawBuckets(ambientBuckets, 0.16)
+      drawBuckets(backBuckets, Math.max(0.08, 0.3 * curFade))
+      drawBuckets(frontBuckets, Math.max(0.14, 0.92 * curFade))
+
+      if (popBucket.length) {
+        ctx.globalAlpha = Math.min(1, 0.95 * curFade + 0.1)
+        ctx.strokeStyle = '#ffffff'
+        ctx.lineWidth = 1.25
+        ctx.beginPath()
+        for (let j = 0; j < popBucket.length; j += 4) {
+          traceTriangle(ctx, popBucket[j], popBucket[j + 1], popBucket[j + 2], popBucket[j + 3])
+        }
+        ctx.stroke()
+      }
+
+      ctx.globalAlpha = 1
+      if (!reduced) rafId = requestAnimationFrame(render)
     }
+
+    window.addEventListener('resize', onResize, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
+    if (!isTouch) {
+      window.addEventListener('mousemove', onMove, { passive: true })
+      window.addEventListener('mouseleave', onLeave)
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    rafId = requestAnimationFrame(render)
 
     return () => {
-      disposed = true; if (rafRef.current) cancelAnimationFrame(rafRef.current); ro?.disconnect()
-      window.removeEventListener('resize', onResize); window.removeEventListener('mousemove', onMove)
-      document.removeEventListener('visibilitychange', onVis)
-      if (dom) { dom.removeEventListener('webglcontextlost', onLost); dom.removeEventListener('webglcontextrestored', onRestored) }
-      document.documentElement.style.setProperty('--flare-intensity', '0')
-      if (group) cubesRef.current.forEach((cu) => group.remove(cu))
-      Object.values(matsRef.current).forEach((arr) => arr.forEach((m) => m?.dispose()))
-      cubesRef.current = []; matsRef.current = { outer: [], back: [], core: [], fresnel: [] }
-      coreGeo?.dispose(); outerGeo?.dispose(); envRT?.dispose(); pmrem?.dispose(); roomEnv?.dispose?.()
-      renderer?.dispose(); renderer?.renderLists?.dispose?.()
-      if (dom && dom.parentNode === container) container.removeChild(dom)
+      if (rafId) cancelAnimationFrame(rafId)
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('mouseleave', onLeave)
+      document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [])
 
-  if (useFallback) return <CssFallback />
-  return <div ref={containerRef} className={`fixed inset-0 z-[1] w-screen h-screen pointer-events-none`} aria-hidden="true" />
+  return (
+    <canvas
+      ref={canvasRef}
+      className="fixed inset-0 z-[1] pointer-events-none"
+      aria-hidden="true"
+    />
+  )
 }
+
