@@ -12,8 +12,8 @@ const SECTION_CONFIG = [
   { id: 'inicio', posX: 0.72, posY: 0.50, fade: 1.0, mode: 0, rotY: -0.25, scale: 0.42 },
   { id: 'enfoque', posX: 0.25, posY: 0.50, fade: 0.95, mode: 0, rotY: 0.55, scale: 0.40 },
   { id: 'manifiesto', posX: 0.50, posY: 0.50, fade: 0.34, mode: 1, rotY: 0.0, scale: 0.52 },
-  { id: 'servicios', posX: 0.50, posY: 0.27, fade: 0.72, mode: 2, rotY: 0.12, scale: 0.24 },
-  { id: 'proyectos', posX: 0.84, posY: 0.52, fade: 0.55, mode: 3, rotY: 0.0, scale: 0.34 },
+  { id: 'servicios', posX: 0.50, posY: 0.44, fade: 0.48, mode: 2, rotY: 0.12, scale: 0.46 },
+  { id: 'proyectos', posX: 0.76, posY: 0.50, fade: 0.52, mode: 3, rotY: 0.0, scale: 0.52 },
   { id: 'contacto', posX: 0.65, posY: 0.62, fade: 0.78, mode: 4, rotY: 0.18, scale: 0.24 },
 ]
 
@@ -344,7 +344,7 @@ export function CrystalScene() {
       curPosY = lerp(curPosY, compact ? 0.68 : active.posY, 0.07)
       curFade = lerp(curFade, compact ? Math.min(active.fade, 0.42) : active.fade, 0.07)
       curRotY = lerp(curRotY, active.rotY, 0.06)
-      curScale = lerp(curScale, compact ? Math.min(active.scale, 0.34) : active.scale, 0.06)
+      curScale = lerp(curScale, compact ? Math.min(active.scale, 0.46) : active.scale, 0.06)
 
       const targetCx = width * curPosX
       const cy = height * curPosY
@@ -493,4 +493,5 @@ export function CrystalScene() {
     />
   )
 }
+
 
