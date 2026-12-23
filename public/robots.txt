@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mi-portafolio-3d-two.vercel.app/sitemap.xml
