@@ -1,4 +1,4 @@
-export const BRAND = 'TU MARCA'
+export const BRAND = 'Carlos Burgos'
 
 export const NAV_LINKS = [
   { label: 'SERVICIOS', href: '#servicios' },
@@ -123,3 +123,4 @@ export const CONTACT_BLOCK = {
   phone: '+57 3227228622',
   phoneHref: 'tel:+573227228622',
 }
+

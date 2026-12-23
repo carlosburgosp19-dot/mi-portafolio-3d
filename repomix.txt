@@ -1,0 +1,2297 @@
+This file is a merged representation of a subset of the codebase, containing files not matching ignore patterns, combined into a single document by Repomix.
+
+================================================================
+File Summary
+================================================================
+
+Purpose:
+--------
+This file contains a packed representation of a subset of the repository's contents that is considered the most important context.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+
+File Format:
+------------
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  a. A separator line (================)
+  b. The file path (File: path/to/file)
+  c. Another separator line
+  d. The full contents of the file
+  e. A blank line
+
+Usage Guidelines:
+-----------------
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+
+Notes:
+------
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching these patterns are excluded: package-lock.json
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+
+
+================================================================
+Directory Structure
+================================================================
+public/
+  favicon.svg
+  icons.svg
+  og.jpg
+src/
+  assets/
+    hero.png
+    react.svg
+    vite.svg
+  components/
+    AdnSection.jsx
+    ContactSection.jsx
+    CrystalScene.jsx
+    ErrorBoundary.jsx
+    FilmGrain.jsx
+    Hero.jsx
+    Navbar.jsx
+    OpticTransition.jsx
+    ProjectsSection.jsx
+    ServicesSection.jsx
+    SoundToggle.jsx
+    SquareCursor.jsx
+    Vignette.jsx
+  data/
+    content.js
+  hooks/
+    useSmoothScroll.jsx
+    useSoundEffects.js
+  lib/
+    scroll.js
+  App.jsx
+  index.css
+  main.jsx
+.gitignore
+.oxlintrc.json
+index.html
+package.json
+README.md
+vercel.json
+vite.config.js
+
+================================================================
+Files
+================================================================
+
+================
+File: public/favicon.svg
+================
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="46" fill="none" viewBox="0 0 48 46"><path fill="#863bff" d="M25.946 44.938c-.664.845-2.021.375-2.021-.698V33.937a2.26 2.26 0 0 0-2.262-2.262H10.287c-.92 0-1.456-1.04-.92-1.788l7.48-10.471c1.07-1.497 0-3.578-1.842-3.578H1.237c-.92 0-1.456-1.04-.92-1.788L10.013.474c.214-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.471c-1.07 1.498 0 3.579 1.842 3.579h11.377c.943 0 1.473 1.088.89 1.83L25.947 44.94z" style="fill:#863bff;fill:color(display-p3 .5252 .23 1);fill-opacity:1"/><mask id="a" width="48" height="46" x="0" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha"><path fill="#000" d="M25.842 44.938c-.664.844-2.021.375-2.021-.698V33.937a2.26 2.26 0 0 0-2.262-2.262H10.183c-.92 0-1.456-1.04-.92-1.788l7.48-10.471c1.07-1.498 0-3.579-1.842-3.579H1.133c-.92 0-1.456-1.04-.92-1.787L9.91.473c.214-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.471c-1.07 1.498 0 3.578 1.842 3.578h11.377c.943 0 1.473 1.088.89 1.832L25.843 44.94z" style="fill:#000;fill-opacity:1"/></mask><g mask="url(#a)"><g filter="url(#b)"><ellipse cx="5.508" cy="14.704" fill="#ede6ff" rx="5.508" ry="14.704" style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1" transform="matrix(.00324 1 1 -.00324 -4.47 31.516)"/></g><g filter="url(#c)"><ellipse cx="10.399" cy="29.851" fill="#ede6ff" rx="10.399" ry="29.851" style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1" transform="matrix(.00324 1 1 -.00324 -39.328 7.883)"/></g><g filter="url(#d)"><ellipse cx="5.508" cy="30.487" fill="#7e14ff" rx="5.508" ry="30.487" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.814 -25.913 -14.639)scale(1 -1)"/></g><g filter="url(#e)"><ellipse cx="5.508" cy="30.599" fill="#7e14ff" rx="5.508" ry="30.599" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.814 -32.644 -3.334)scale(1 -1)"/></g><g filter="url(#f)"><ellipse cx="5.508" cy="30.599" fill="#7e14ff" rx="5.508" ry="30.599" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="matrix(.00324 1 1 -.00324 -34.34 30.47)"/></g><g filter="url(#g)"><ellipse cx="14.072" cy="22.078" fill="#ede6ff" rx="14.072" ry="22.078" style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1" transform="rotate(93.35 24.506 48.493)scale(-1 1)"/></g><g filter="url(#h)"><ellipse cx="3.47" cy="21.501" fill="#7e14ff" rx="3.47" ry="21.501" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.009 28.708 47.59)scale(-1 1)"/></g><g filter="url(#i)"><ellipse cx="3.47" cy="21.501" fill="#7e14ff" rx="3.47" ry="21.501" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.009 28.708 47.59)scale(-1 1)"/></g><g filter="url(#j)"><ellipse cx=".387" cy="8.972" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(39.51 .387 8.972)"/></g><g filter="url(#k)"><ellipse cx="47.523" cy="-6.092" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 47.523 -6.092)"/></g><g filter="url(#l)"><ellipse cx="41.412" cy="6.333" fill="#47bfff" rx="5.971" ry="9.665" style="fill:#47bfff;fill:color(display-p3 .2799 .748 1);fill-opacity:1" transform="rotate(37.892 41.412 6.333)"/></g><g filter="url(#m)"><ellipse cx="-1.879" cy="38.332" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 -1.88 38.332)"/></g><g filter="url(#n)"><ellipse cx="-1.879" cy="38.332" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 -1.88 38.332)"/></g><g filter="url(#o)"><ellipse cx="35.651" cy="29.907" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 35.651 29.907)"/></g><g filter="url(#p)"><ellipse cx="38.418" cy="32.4" fill="#47bfff" rx="5.971" ry="15.297" style="fill:#47bfff;fill:color(display-p3 .2799 .748 1);fill-opacity:1" transform="rotate(37.892 38.418 32.4)"/></g></g><defs><filter id="b" width="60.045" height="41.654" x="-19.77" y="16.149" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/></filter><filter id="c" width="90.34" height="51.437" x="-54.613" y="-7.533" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/></filter><filter id="d" width="79.355" height="29.4" x="-49.64" y="2.03" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="e" width="79.579" height="29.4" x="-45.045" y="20.029" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="f" width="79.579" height="29.4" x="-43.513" y="21.178" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="g" width="74.749" height="58.852" x="15.756" y="-17.901" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/></filter><filter id="h" width="61.377" height="25.362" x="23.548" y="2.284" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="i" width="61.377" height="25.362" x="23.548" y="2.284" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="j" width="56.045" height="63.649" x="-27.636" y="-22.853" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="k" width="54.814" height="64.646" x="20.116" y="-38.415" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="l" width="33.541" height="35.313" x="24.641" y="-11.323" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="m" width="54.814" height="64.646" x="-29.286" y="6.009" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="n" width="54.814" height="64.646" x="-29.286" y="6.009" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="o" width="54.814" height="64.646" x="8.244" y="-2.416" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="p" width="39.409" height="43.623" x="18.713" y="10.588" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter></defs></svg>
+
+================
+File: src/assets/react.svg
+================
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" role="img" class="iconify iconify--logos" width="35.93" height="32" preserveAspectRatio="xMidYMid meet" viewBox="0 0 256 228"><path fill="#00D8FF" d="M210.483 73.824a171.49 171.49 0 0 0-8.24-2.597c.465-1.9.893-3.777 1.273-5.621c6.238-30.281 2.16-54.676-11.769-62.708c-13.355-7.7-35.196.329-57.254 19.526a171.23 171.23 0 0 0-6.375 5.848a155.866 155.866 0 0 0-4.241-3.917C100.759 3.829 77.587-4.822 63.673 3.233C50.33 10.957 46.379 33.89 51.995 62.588a170.974 170.974 0 0 0 1.892 8.48c-3.28.932-6.445 1.924-9.474 2.98C17.309 83.498 0 98.307 0 113.668c0 15.865 18.582 31.778 46.812 41.427a145.52 145.52 0 0 0 6.921 2.165a167.467 167.467 0 0 0-2.01 9.138c-5.354 28.2-1.173 50.591 12.134 58.266c13.744 7.926 36.812-.22 59.273-19.855a145.567 145.567 0 0 0 5.342-4.923a168.064 168.064 0 0 0 6.92 6.314c21.758 18.722 43.246 26.282 56.54 18.586c13.731-7.949 18.194-32.003 12.4-61.268a145.016 145.016 0 0 0-1.535-6.842c1.62-.48 3.21-.974 4.76-1.488c29.348-9.723 48.443-25.443 48.443-41.52c0-15.417-17.868-30.326-45.517-39.844Zm-6.365 70.984c-1.4.463-2.836.91-4.3 1.345c-3.24-10.257-7.612-21.163-12.963-32.432c5.106-11 9.31-21.767 12.459-31.957c2.619.758 5.16 1.557 7.61 2.4c23.69 8.156 38.14 20.213 38.14 29.504c0 9.896-15.606 22.743-40.946 31.14Zm-10.514 20.834c2.562 12.94 2.927 24.64 1.23 33.787c-1.524 8.219-4.59 13.698-8.382 15.893c-8.067 4.67-25.32-1.4-43.927-17.412a156.726 156.726 0 0 1-6.437-5.87c7.214-7.889 14.423-17.06 21.459-27.246c12.376-1.098 24.068-2.894 34.671-5.345a134.17 134.17 0 0 1 1.386 6.193ZM87.276 214.515c-7.882 2.783-14.16 2.863-17.955.675c-8.075-4.657-11.432-22.636-6.853-46.752a156.923 156.923 0 0 1 1.869-8.499c10.486 2.32 22.093 3.988 34.498 4.994c7.084 9.967 14.501 19.128 21.976 27.15a134.668 134.668 0 0 1-4.877 4.492c-9.933 8.682-19.886 14.842-28.658 17.94ZM50.35 144.747c-12.483-4.267-22.792-9.812-29.858-15.863c-6.35-5.437-9.555-10.836-9.555-15.216c0-9.322 13.897-21.212 37.076-29.293c2.813-.98 5.757-1.905 8.812-2.773c3.204 10.42 7.406 21.315 12.477 32.332c-5.137 11.18-9.399 22.249-12.634 32.792a134.718 134.718 0 0 1-6.318-1.979Zm12.378-84.26c-4.811-24.587-1.616-43.134 6.425-47.789c8.564-4.958 27.502 2.111 47.463 19.835a144.318 144.318 0 0 1 3.841 3.545c-7.438 7.987-14.787 17.08-21.808 26.988c-12.04 1.116-23.565 2.908-34.161 5.309a160.342 160.342 0 0 1-1.76-7.887Zm110.427 27.268a347.8 347.8 0 0 0-7.785-12.803c8.168 1.033 15.994 2.404 23.343 4.08c-2.206 7.072-4.956 14.465-8.193 22.045a381.151 381.151 0 0 0-7.365-13.322Zm-45.032-43.861c5.044 5.465 10.096 11.566 15.065 18.186a322.04 322.04 0 0 0-30.257-.006c4.974-6.559 10.069-12.652 15.192-18.18ZM82.802 87.83a323.167 323.167 0 0 0-7.227 13.238c-3.184-7.553-5.909-14.98-8.134-22.152c7.304-1.634 15.093-2.97 23.209-3.984a321.524 321.524 0 0 0-7.848 12.897Zm8.081 65.352c-8.385-.936-16.291-2.203-23.593-3.793c2.26-7.3 5.045-14.885 8.298-22.6a321.187 321.187 0 0 0 7.257 13.246c2.594 4.48 5.28 8.868 8.038 13.147Zm37.542 31.03c-5.184-5.592-10.354-11.779-15.403-18.433c4.902.192 9.899.29 14.978.29c5.218 0 10.376-.117 15.453-.343c-4.985 6.774-10.018 12.97-15.028 18.486Zm52.198-57.817c3.422 7.8 6.306 15.345 8.596 22.52c-7.422 1.694-15.436 3.058-23.88 4.071a382.417 382.417 0 0 0 7.859-13.026a347.403 347.403 0 0 0 7.425-13.565Zm-16.898 8.101a358.557 358.557 0 0 1-12.281 19.815a329.4 329.4 0 0 1-23.444.823c-7.967 0-15.716-.248-23.178-.732a310.202 310.202 0 0 1-12.513-19.846h.001a307.41 307.41 0 0 1-10.923-20.627a310.278 310.278 0 0 1 10.89-20.637l-.001.001a307.318 307.318 0 0 1 12.413-19.761c7.613-.576 15.42-.876 23.31-.876H128c7.926 0 15.743.303 23.354.883a329.357 329.357 0 0 1 12.335 19.695a358.489 358.489 0 0 1 11.036 20.54a329.472 329.472 0 0 1-11 20.722Zm22.56-122.124c8.572 4.944 11.906 24.881 6.52 51.026c-.344 1.668-.73 3.367-1.15 5.09c-10.622-2.452-22.155-4.275-34.23-5.408c-7.034-10.017-14.323-19.124-21.64-27.008a160.789 160.789 0 0 1 5.888-5.4c18.9-16.447 36.564-22.941 44.612-18.3ZM128 90.808c12.625 0 22.86 10.235 22.86 22.86s-10.235 22.86-22.86 22.86s-22.86-10.235-22.86-22.86s10.235-22.86 22.86-22.86Z"></path></svg>
+
+================
+File: src/hooks/useSoundEffects.js
+================
+import { useCallback, useEffect, useRef, useState } from 'react'
+
+function getScrollPhase() {
+  const maxScroll = Math.max(
+    1,
+    document.documentElement.scrollHeight - window.innerHeight,
+  )
+  const t = Math.min(1, Math.max(0, window.scrollY / maxScroll))
+  if (t <= 0.25) return 0
+  if (t <= 0.48) return 1
+  if (t <= 0.65) return 2
+  return 3
+}
+
+export function useSoundEffects() {
+  const [enabled, setEnabled] = useState(false)
+  const [supported] = useState(() =>
+    typeof window !== 'undefined' &&
+    Boolean(window.AudioContext || window.webkitAudioContext),
+  )
+
+  const enabledRef = useRef(false)
+  const ctxRef = useRef(null)
+  const masterGainRef = useRef(null)
+  const noiseBufferRef = useRef(null)
+  const ambientRef = useRef(null)
+
+  const lastHoverElRef = useRef(null)
+  const lastHoverTimeRef = useRef(0)
+  const lastPhaseRef = useRef(0)
+  const lastPhaseTimeRef = useRef(0)
+
+  const ensureContext = useCallback(() => {
+    if (ctxRef.current) return ctxRef.current
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext
+    if (!AudioCtx) return null
+
+    const ctx = new AudioCtx()
+    const masterGain = ctx.createGain()
+    masterGain.gain.value = 0.85
+    masterGain.connect(ctx.destination)
+
+    // Buffer corto de ruido blanco reutilizable para textura de cristal
+    const sampleCount = ctx.sampleRate
+    const noiseBuffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate)
+    const data = noiseBuffer.getChannelData(0)
+    for (let i = 0; i < sampleCount; i++) {
+      data[i] = Math.random() * 2 - 1
+    }
+
+    ctxRef.current = ctx
+    masterGainRef.current = masterGain
+    noiseBufferRef.current = noiseBuffer
+    return ctx
+  }, [])
+
+  const stopAmbient = useCallback(() => {
+    const ambient = ambientRef.current
+    const ctx = ctxRef.current
+    if (!ambient || !ctx) return
+    ambientRef.current = null
+
+    try {
+      const now = ctx.currentTime
+      ambient.gain.gain.cancelScheduledValues(now)
+      ambient.gain.gain.setValueAtTime(
+        Math.max(ambient.gain.gain.value, 0.0001),
+        now,
+      )
+      ambient.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35)
+
+      setTimeout(() => {
+        ambient.oscillators.forEach((osc) => {
+          try {
+            osc.stop()
+            osc.disconnect()
+          } catch {
+            // ya detenido
+          }
+        })
+        ambient.filter.disconnect()
+        ambient.gain.disconnect()
+      }, 420)
+    } catch {
+      // contexto cerrado
+    }
+  }, [])
+
+  const startAmbient = useCallback(
+    (ctx) => {
+      if (ambientRef.current || !masterGainRef.current) return
+      const now = ctx.currentTime
+
+      const gain = ctx.createGain()
+      gain.gain.setValueAtTime(0.0001, now)
+      gain.gain.exponentialRampToValueAtTime(0.022, now + 1.4)
+
+      const filter = ctx.createBiquadFilter()
+      filter.type = 'lowpass'
+      filter.frequency.setValueAtTime(260, now)
+      filter.Q.setValueAtTime(1.2, now)
+
+      // Modulación lenta para que el fondo respire sin cansar el oído
+      const lfo = ctx.createOscillator()
+      const lfoGain = ctx.createGain()
+      lfo.type = 'sine'
+      lfo.frequency.setValueAtTime(0.08, now)
+      lfoGain.gain.setValueAtTime(85, now)
+      lfo.connect(lfoGain)
+      lfoGain.connect(filter.frequency)
+
+      // Acorde suave D2 / A2 / D4
+      const osc1 = ctx.createOscillator()
+      osc1.type = 'sine'
+      osc1.frequency.setValueAtTime(73.42, now)
+
+      const osc2 = ctx.createOscillator()
+      osc2.type = 'sine'
+      osc2.frequency.setValueAtTime(110.0, now)
+
+      const osc3 = ctx.createOscillator()
+      const osc3Gain = ctx.createGain()
+      osc3.type = 'triangle'
+      osc3.frequency.setValueAtTime(293.66, now)
+      osc3Gain.gain.setValueAtTime(0.18, now)
+
+      osc1.connect(filter)
+      osc2.connect(filter)
+      osc3.connect(osc3Gain)
+      osc3Gain.connect(filter)
+      filter.connect(gain)
+      gain.connect(masterGainRef.current)
+
+      osc1.start(now)
+      osc2.start(now)
+      osc3.start(now)
+      lfo.start(now)
+
+      ambientRef.current = {
+        gain,
+        filter,
+        oscillators: [osc1, osc2, osc3, lfo],
+      }
+    },
+    [],
+  )
+
+  const playHover = useCallback(() => {
+    if (!enabledRef.current || !ctxRef.current || !masterGainRef.current) return
+    const ctx = ctxRef.current
+    if (ctx.state !== 'running') return
+
+    const nowMs = performance.now()
+    if (nowMs - lastHoverTimeRef.current < 70) return
+    lastHoverTimeRef.current = nowMs
+
+    const now = ctx.currentTime
+    const freq = 1480 + Math.random() * 240
+
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(freq, now)
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.12, now + 0.045)
+
+    gain.gain.setValueAtTime(0.0001, now)
+    gain.gain.exponentialRampToValueAtTime(0.024, now + 0.008)
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055)
+
+    osc.connect(gain)
+    gain.connect(masterGainRef.current)
+    osc.start(now)
+    osc.stop(now + 0.065)
+    osc.onended = () => {
+      osc.disconnect()
+      gain.disconnect()
+    }
+  }, [])
+
+  const playClick = useCallback(() => {
+    if (!enabledRef.current || !ctxRef.current || !masterGainRef.current) return
+    const ctx = ctxRef.current
+    if (ctx.state !== 'running') return
+
+    const now = ctx.currentTime
+
+    // Tono principal cristalino
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'triangle'
+    osc.frequency.setValueAtTime(1046.5, now)
+    osc.frequency.exponentialRampToValueAtTime(660, now + 0.075)
+
+    gain.gain.setValueAtTime(0.0001, now)
+    gain.gain.exponentialRampToValueAtTime(0.06, now + 0.006)
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095)
+
+    osc.connect(gain)
+    gain.connect(masterGainRef.current)
+    osc.start(now)
+    osc.stop(now + 0.11)
+    osc.onended = () => {
+      osc.disconnect()
+      gain.disconnect()
+    }
+
+    // Micro-golpe de aire agudo
+    if (noiseBufferRef.current) {
+      const noise = ctx.createBufferSource()
+      noise.buffer = noiseBufferRef.current
+      const filter = ctx.createBiquadFilter()
+      filter.type = 'bandpass'
+      filter.frequency.setValueAtTime(3200, now)
+      filter.Q.setValueAtTime(2.5, now)
+
+      const nGain = ctx.createGain()
+      nGain.gain.setValueAtTime(0.0001, now)
+      nGain.gain.exponentialRampToValueAtTime(0.03, now + 0.003)
+      nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.025)
+
+      noise.connect(filter)
+      filter.connect(nGain)
+      nGain.connect(masterGainRef.current)
+      noise.start(now)
+      noise.stop(now + 0.03)
+      noise.onended = () => {
+        noise.disconnect()
+        filter.disconnect()
+        nGain.disconnect()
+      }
+    }
+  }, [])
+
+  const playChimeOn = useCallback((ctx) => {
+    if (!masterGainRef.current) return
+    const now = ctx.currentTime
+    const notes = [587.33, 880, 1174.66] // D5 - A5 - D6
+
+    notes.forEach((freq, i) => {
+      const start = now + i * 0.055
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(freq, start)
+
+      gain.gain.setValueAtTime(0.0001, start)
+      gain.gain.exponentialRampToValueAtTime(0.045 / (i * 0.35 + 1), start + 0.015)
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.42)
+
+      osc.connect(gain)
+      gain.connect(masterGainRef.current)
+      osc.start(start)
+      osc.stop(start + 0.46)
+      osc.onended = () => {
+        osc.disconnect()
+        gain.disconnect()
+      }
+    })
+  }, [])
+
+  const playPhaseShift = useCallback((phase) => {
+    if (!enabledRef.current || !ctxRef.current || !masterGainRef.current) return
+    const ctx = ctxRef.current
+    if (ctx.state !== 'running') return
+
+    const nowMs = performance.now()
+    if (nowMs - lastPhaseTimeRef.current < 900) return
+    lastPhaseTimeRef.current = nowMs
+
+    const now = ctx.currentTime
+    const baseFreqs = [392.0, 440.0, 523.25, 587.33]
+    const root = baseFreqs[phase % baseFreqs.length]
+
+    // Dos armónicos tipo cristal que se desvanecen suave
+    ;[root, root * 1.5].forEach((freq, i) => {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(freq, now)
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.02, now + 0.5)
+
+      gain.gain.setValueAtTime(0.0001, now)
+      gain.gain.exponentialRampToValueAtTime(i === 0 ? 0.032 : 0.018, now + 0.08)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.62)
+
+      osc.connect(gain)
+      gain.connect(masterGainRef.current)
+      osc.start(now)
+      osc.stop(now + 0.68)
+      osc.onended = () => {
+        osc.disconnect()
+        gain.disconnect()
+      }
+    })
+
+    // Roce de aire filtrado en el cambio de escena
+    if (noiseBufferRef.current) {
+      const noise = ctx.createBufferSource()
+      noise.buffer = noiseBufferRef.current
+      const filter = ctx.createBiquadFilter()
+      filter.type = 'bandpass'
+      filter.frequency.setValueAtTime(420, now)
+      filter.frequency.exponentialRampToValueAtTime(1400, now + 0.35)
+      filter.Q.setValueAtTime(3.0, now)
+
+      const nGain = ctx.createGain()
+      nGain.gain.setValueAtTime(0.0001, now)
+      nGain.gain.exponentialRampToValueAtTime(0.02, now + 0.1)
+      nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42)
+
+      noise.connect(filter)
+      filter.connect(nGain)
+      nGain.connect(masterGainRef.current)
+      noise.start(now)
+      noise.stop(now + 0.46)
+      noise.onended = () => {
+        noise.disconnect()
+        filter.disconnect()
+        nGain.disconnect()
+      }
+    }
+  }, [])
+
+  const toggle = useCallback(async () => {
+    if (!supported) return
+
+    if (!enabledRef.current) {
+      const ctx = ensureContext()
+      if (!ctx) return
+      if (ctx.state === 'suspended') {
+        await ctx.resume()
+      }
+      enabledRef.current = true
+      setEnabled(true)
+      lastPhaseRef.current = getScrollPhase()
+      startAmbient(ctx)
+      playChimeOn(ctx)
+    } else {
+      enabledRef.current = false
+      setEnabled(false)
+      stopAmbient()
+    }
+  }, [ensureContext, playChimeOn, startAmbient, stopAmbient, supported])
+
+  useEffect(() => {
+    const isFinePointer = window.matchMedia('(pointer: fine)').matches
+    lastPhaseRef.current = getScrollPhase()
+
+    const onMouseOver = (event) => {
+      if (!isFinePointer || !enabledRef.current) return
+      const target = event.target?.closest?.('a, button, [role="button"]')
+      if (!target || target.hasAttribute('data-sound-toggle')) return
+      if (target === lastHoverElRef.current) return
+      lastHoverElRef.current = target
+      playHover()
+    }
+
+    const onMouseOut = (event) => {
+      const target = event.target?.closest?.('a, button, [role="button"]')
+      if (!target || target !== lastHoverElRef.current) return
+      if (event.relatedTarget && target.contains(event.relatedTarget)) return
+      lastHoverElRef.current = null
+    }
+
+    const onClick = (event) => {
+      if (!enabledRef.current) return
+      const target = event.target?.closest?.('a, button, [role="button"]')
+      if (!target || target.hasAttribute('data-sound-toggle')) return
+      playClick()
+    }
+
+    const onScroll = () => {
+      const phase = getScrollPhase()
+      if (phase === lastPhaseRef.current) return
+      lastPhaseRef.current = phase
+      playPhaseShift(phase)
+    }
+
+    document.addEventListener('mouseover', onMouseOver, { passive: true })
+    document.addEventListener('mouseout', onMouseOut, { passive: true })
+    document.addEventListener('click', onClick)
+    window.addEventListener('scroll', onScroll, { passive: true })
+
+    return () => {
+      document.removeEventListener('mouseover', onMouseOver)
+      document.removeEventListener('mouseout', onMouseOut)
+      document.removeEventListener('click', onClick)
+      window.removeEventListener('scroll', onScroll)
+      enabledRef.current = false
+      stopAmbient()
+      if (ctxRef.current && ctxRef.current.state !== 'closed') {
+        ctxRef.current.close().catch(() => {})
+      }
+      ctxRef.current = null
+    }
+  }, [playClick, playHover, playPhaseShift, stopAmbient])
+
+  return { enabled, supported, toggle }
+}
+
+================
+File: src/lib/scroll.js
+================
+/** Navega a una sección con Lenis o, si no está activo, con scroll nativo. */
+export function scrollToSection(id) {
+  const element = id === '#' ? null : document.querySelector(id)
+  if (id !== '#' && !element) return
+  if (window.__lenis) {
+    window.__lenis.scrollTo(element ?? 0, { offset: -24, force: true })
+  } else if (element) {
+    element.scrollIntoView({ block: 'start' })
+  } else {
+    window.scrollTo({ top: 0 })
+  }
+  history.replaceState(null, '', id)
+}
+
+================
+File: public/icons.svg
+================
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="bluesky-icon" viewBox="0 0 16 17">
+    <g clip-path="url(#bluesky-clip)"><path fill="#08060d" d="M7.75 7.735c-.693-1.348-2.58-3.86-4.334-5.097-1.68-1.187-2.32-.981-2.74-.79C.188 2.065.1 2.812.1 3.251s.241 3.602.398 4.13c.52 1.744 2.367 2.333 4.07 2.145-2.495.37-4.71 1.278-1.805 4.512 3.196 3.309 4.38-.71 4.987-2.746.608 2.036 1.307 5.91 4.93 2.746 2.72-2.746.747-4.143-1.747-4.512 1.702.189 3.55-.4 4.07-2.145.156-.528.397-3.691.397-4.13s-.088-1.186-.575-1.406c-.42-.19-1.06-.395-2.741.79-1.755 1.24-3.64 3.752-4.334 5.099"/></g>
+    <defs><clipPath id="bluesky-clip"><path fill="#fff" d="M.1.85h15.3v15.3H.1z"/></clipPath></defs>
+  </symbol>
+  <symbol id="discord-icon" viewBox="0 0 20 19">
+    <path fill="#08060d" d="M16.224 3.768a14.5 14.5 0 0 0-3.67-1.153c-.158.286-.343.67-.47.976a13.5 13.5 0 0 0-4.067 0c-.128-.306-.317-.69-.476-.976A14.4 14.4 0 0 0 3.868 3.77C1.546 7.28.916 10.703 1.231 14.077a14.7 14.7 0 0 0 4.5 2.306q.545-.748.965-1.587a9.5 9.5 0 0 1-1.518-.74q.191-.14.372-.293c2.927 1.369 6.107 1.369 8.999 0q.183.152.372.294-.723.437-1.52.74.418.838.963 1.588a14.6 14.6 0 0 0 4.504-2.308c.37-3.911-.63-7.302-2.644-10.309m-9.13 8.234c-.878 0-1.599-.82-1.599-1.82 0-.998.705-1.82 1.6-1.82.894 0 1.614.82 1.599 1.82.001 1-.705 1.82-1.6 1.82m5.91 0c-.878 0-1.599-.82-1.599-1.82 0-.998.705-1.82 1.6-1.82.893 0 1.614.82 1.599 1.82 0 1-.706 1.82-1.6 1.82"/>
+  </symbol>
+  <symbol id="documentation-icon" viewBox="0 0 21 20">
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="m15.5 13.333 1.533 1.322c.645.555.967.833.967 1.178s-.322.623-.967 1.179L15.5 18.333m-3.333-5-1.534 1.322c-.644.555-.966.833-.966 1.178s.322.623.966 1.179l1.534 1.321"/>
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M17.167 10.836v-4.32c0-1.41 0-2.117-.224-2.68-.359-.906-1.118-1.621-2.08-1.96-.599-.21-1.349-.21-2.848-.21-2.623 0-3.935 0-4.983.369-1.684.591-3.013 1.842-3.641 3.428C3 6.449 3 7.684 3 10.154v2.122c0 2.558 0 3.838.706 4.726q.306.383.713.671c.76.536 1.79.64 3.581.66"/>
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M3 10a2.78 2.78 0 0 1 2.778-2.778c.555 0 1.209.097 1.748-.047.48-.129.854-.503.982-.982.145-.54.048-1.194.048-1.749a2.78 2.78 0 0 1 2.777-2.777"/>
+  </symbol>
+  <symbol id="github-icon" viewBox="0 0 19 19">
+    <path fill="#08060d" fill-rule="evenodd" d="M9.356 1.85C5.05 1.85 1.57 5.356 1.57 9.694a7.84 7.84 0 0 0 5.324 7.44c.387.079.528-.168.528-.376 0-.182-.013-.805-.013-1.454-2.165.467-2.616-.935-2.616-.935-.349-.91-.864-1.143-.864-1.143-.71-.48.051-.48.051-.48.787.051 1.2.805 1.2.805.695 1.194 1.817.857 2.268.649.064-.507.27-.857.49-1.052-1.728-.182-3.545-.857-3.545-3.87 0-.857.31-1.558.8-2.104-.078-.195-.349-1 .077-2.078 0 0 .657-.208 2.14.805a7.5 7.5 0 0 1 1.946-.26c.657 0 1.328.092 1.946.26 1.483-1.013 2.14-.805 2.14-.805.426 1.078.155 1.883.078 2.078.502.546.799 1.247.799 2.104 0 3.013-1.818 3.675-3.558 3.87.284.247.528.714.528 1.454 0 1.052-.012 1.896-.012 2.156 0 .208.142.455.528.377a7.84 7.84 0 0 0 5.324-7.441c.013-4.338-3.48-7.844-7.773-7.844" clip-rule="evenodd"/>
+  </symbol>
+  <symbol id="social-icon" viewBox="0 0 20 20">
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M12.5 6.667a4.167 4.167 0 1 0-8.334 0 4.167 4.167 0 0 0 8.334 0"/>
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M2.5 16.667a5.833 5.833 0 0 1 8.75-5.053m3.837.474.513 1.035c.07.144.257.282.414.309l.93.155c.596.1.736.536.307.965l-.723.73a.64.64 0 0 0-.152.531l.207.903c.164.715-.213.991-.84.618l-.872-.52a.63.63 0 0 0-.577 0l-.872.52c-.624.373-1.003.094-.84-.618l.207-.903a.64.64 0 0 0-.152-.532l-.723-.729c-.426-.43-.289-.864.306-.964l.93-.156a.64.64 0 0 0 .412-.31l.513-1.034c.28-.562.735-.562 1.012 0"/>
+  </symbol>
+  <symbol id="x-icon" viewBox="0 0 19 19">
+    <path fill="#08060d" fill-rule="evenodd" d="M1.893 1.98c.052.072 1.245 1.769 2.653 3.77l2.892 4.114c.183.261.333.48.333.486s-.068.089-.152.183l-.522.593-.765.867-3.597 4.087c-.375.426-.734.834-.798.905a1 1 0 0 0-.118.148c0 .01.236.017.664.017h.663l.729-.83c.4-.457.796-.906.879-.999a692 692 0 0 0 1.794-2.038c.034-.037.301-.34.594-.675l.551-.624.345-.392a7 7 0 0 1 .34-.374c.006 0 .93 1.306 2.052 2.903l2.084 2.965.045.063h2.275c1.87 0 2.273-.003 2.266-.021-.008-.02-1.098-1.572-3.894-5.547-2.013-2.862-2.28-3.246-2.273-3.266.008-.019.282-.332 2.085-2.38l2-2.274 1.567-1.782c.022-.028-.016-.03-.65-.03h-.674l-.3.342a871 871 0 0 1-1.782 2.025c-.067.075-.405.458-.75.852a100 100 0 0 1-.803.91c-.148.172-.299.344-.99 1.127-.304.343-.32.358-.345.327-.015-.019-.904-1.282-1.976-2.808L6.365 1.85H1.8zm1.782.91 8.078 11.294c.772 1.08 1.413 1.973 1.425 1.984.016.017.241.02 1.05.017l1.03-.004-2.694-3.766L7.796 5.75 5.722 2.852l-1.039-.004-1.039-.004z" clip-rule="evenodd"/>
+  </symbol>
+</svg>
+
+================
+File: src/assets/vite.svg
+================
+<svg xmlns="http://www.w3.org/2000/svg" width="77" height="47" fill="none" aria-labelledby="vite-logo-title" viewBox="0 0 77 47"><title id="vite-logo-title">Vite</title><style>.parenthesis{fill:#000}@media (prefers-color-scheme:dark){.parenthesis{fill:#fff}}</style><path fill="#9135ff" d="M40.151 45.71c-.663.844-2.02.374-2.02-.699V34.708a2.26 2.26 0 0 0-2.262-2.262H24.493c-.92 0-1.457-1.04-.92-1.788l7.479-10.471c1.07-1.498 0-3.578-1.842-3.578H15.443c-.92 0-1.456-1.04-.92-1.788l9.696-13.576c.213-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.472c-1.07 1.497 0 3.578 1.842 3.578h11.376c.944 0 1.474 1.087.89 1.83L40.153 45.712z"/><mask id="a" width="48" height="47" x="14" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha"><path fill="#000" d="M40.047 45.71c-.663.843-2.02.374-2.02-.699V34.708a2.26 2.26 0 0 0-2.262-2.262H24.389c-.92 0-1.457-1.04-.92-1.788l7.479-10.472c1.07-1.497 0-3.578-1.842-3.578H15.34c-.92 0-1.456-1.04-.92-1.788l9.696-13.575c.213-.297.556-.474.92-.474H53.93c.92 0 1.456 1.04.92 1.788L47.37 13.03c-1.07 1.498 0 3.578 1.842 3.578h11.376c.944 0 1.474 1.088.89 1.831L40.049 45.712z"/></mask><g mask="url(#a)"><g filter="url(#b)"><ellipse cx="5.508" cy="14.704" fill="#eee6ff" rx="5.508" ry="14.704" transform="rotate(269.814 20.96 11.29)scale(-1 1)"/></g><g filter="url(#c)"><ellipse cx="10.399" cy="29.851" fill="#eee6ff" rx="10.399" ry="29.851" transform="rotate(89.814 -16.902 -8.275)scale(1 -1)"/></g><g filter="url(#d)"><ellipse cx="5.508" cy="30.487" fill="#8900ff" rx="5.508" ry="30.487" transform="rotate(89.814 -19.197 -7.127)scale(1 -1)"/></g><g filter="url(#e)"><ellipse cx="5.508" cy="30.599" fill="#8900ff" rx="5.508" ry="30.599" transform="rotate(89.814 -25.928 4.177)scale(1 -1)"/></g><g filter="url(#f)"><ellipse cx="5.508" cy="30.599" fill="#8900ff" rx="5.508" ry="30.599" transform="rotate(89.814 -25.738 5.52)scale(1 -1)"/></g><g filter="url(#g)"><ellipse cx="14.072" cy="22.078" fill="#eee6ff" rx="14.072" ry="22.078" transform="rotate(93.35 31.245 55.578)scale(-1 1)"/></g><g filter="url(#h)"><ellipse cx="3.47" cy="21.501" fill="#8900ff" rx="3.47" ry="21.501" transform="rotate(89.009 35.419 55.202)scale(-1 1)"/></g><g filter="url(#i)"><ellipse cx="3.47" cy="21.501" fill="#8900ff" rx="3.47" ry="21.501" transform="rotate(89.009 35.419 55.202)scale(-1 1)"/></g><g filter="url(#j)"><ellipse cx="14.592" cy="9.743" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(39.51 14.592 9.743)"/></g><g filter="url(#k)"><ellipse cx="61.728" cy="-5.321" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 61.728 -5.32)"/></g><g filter="url(#l)"><ellipse cx="55.618" cy="7.104" fill="#00c2ff" rx="5.971" ry="9.665" transform="rotate(37.892 55.618 7.104)"/></g><g filter="url(#m)"><ellipse cx="12.326" cy="39.103" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 12.326 39.103)"/></g><g filter="url(#n)"><ellipse cx="12.326" cy="39.103" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 12.326 39.103)"/></g><g filter="url(#o)"><ellipse cx="49.857" cy="30.678" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 49.857 30.678)"/></g><g filter="url(#p)"><ellipse cx="52.623" cy="33.171" fill="#00c2ff" rx="5.971" ry="15.297" transform="rotate(37.892 52.623 33.17)"/></g></g><path d="M6.919 0c-9.198 13.166-9.252 33.575 0 46.789h6.215c-9.25-13.214-9.196-33.623 0-46.789zm62.424 0h-6.215c9.198 13.166 9.252 33.575 0 46.789h6.215c9.25-13.214 9.196-33.623 0-46.789" class="parenthesis"/><defs><filter id="b" width="60.045" height="41.654" x="-5.564" y="16.92" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="7.659"/></filter><filter id="c" width="90.34" height="51.437" x="-40.407" y="-6.762" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="7.659"/></filter><filter id="d" width="79.355" height="29.4" x="-35.435" y="2.801" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="e" width="79.579" height="29.4" x="-30.84" y="20.8" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="f" width="79.579" height="29.4" x="-29.307" y="21.949" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="g" width="74.749" height="58.852" x="29.961" y="-17.13" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="7.659"/></filter><filter id="h" width="61.377" height="25.362" x="37.754" y="3.055" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="i" width="61.377" height="25.362" x="37.754" y="3.055" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="j" width="56.045" height="63.649" x="-13.43" y="-22.082" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="k" width="54.814" height="64.646" x="34.321" y="-37.644" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="l" width="33.541" height="35.313" x="38.847" y="-10.552" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="m" width="54.814" height="64.646" x="-15.081" y="6.78" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="n" width="54.814" height="64.646" x="-15.081" y="6.78" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="o" width="54.814" height="64.646" x="22.45" y="-1.645" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="p" width="39.409" height="43.623" x="32.919" y="11.36" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter></defs></svg>
+
+================
+File: src/components/SoundToggle.jsx
+================
+import { useSoundEffects } from '../hooks/useSoundEffects'
+
+export function SoundToggle({ className = '' }) {
+  const { enabled, supported, toggle } = useSoundEffects()
+
+  if (!supported) return null
+
+  return (
+    <button
+      type="button"
+      data-sound-toggle
+      onClick={toggle}
+      aria-pressed={enabled}
+      aria-label={enabled ? 'Desactivar sonido' : 'Activar sonido'}
+      title={enabled ? 'Silenciar efectos' : 'Activar efectos de sonido'}
+      className={`inline-flex items-center gap-2 text-[12px] font-semibold tracking-[0.025em] uppercase text-[#9a9a9a] hover:text-[#ffffff] transition-colors cursor-pointer bg-transparent border-0 p-1 ${className}`}
+    >
+      <style>{`
+        @keyframes eqBar {
+          0%, 100% { transform: scaleY(0.35); }
+          50% { transform: scaleY(1); }
+        }
+      `}</style>
+      <span className="inline-flex items-end gap-[2px] h-2.5" aria-hidden="true">
+        {[0, 1, 2].map((idx) => (
+          <span
+            key={idx}
+            className={`w-[2px] h-full rounded-full origin-bottom transition-colors ${
+              enabled ? 'bg-[#8052ff]' : 'bg-[#9a9a9a]'
+            }`}
+            style={
+              enabled
+                ? { animation: `eqBar 0.9s ease-in-out ${idx * 0.16}s infinite` }
+                : { transform: 'scaleY(0.35)' }
+            }
+          />
+        ))}
+      </span>
+      <span className="hidden sm:inline">{enabled ? 'SONIDO' : 'AUDIO'}</span>
+    </button>
+  )
+}
+
+================
+File: src/components/SquareCursor.jsx
+================
+/**
+ * Componente inline para el cuadrado final sólido (■).
+ * Usa la utilidad editorial square-cursor (display: inline-block, line-height 1).
+ */
+export function SquareCursor({ className = '' }) {
+  return (
+    <span
+      className={`square-cursor inline-block ${className}`}
+      aria-hidden="true"
+    >
+      ■
+    </span>
+  )
+}
+
+================
+File: src/main.jsx
+================
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.jsx'
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
+
+================
+File: .gitignore
+================
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+================
+File: .oxlintrc.json
+================
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "oxc"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+  }
+}
+
+================
+File: package.json
+================
+{
+  "name": "mi-portafolio-3d",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "oxlint",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "framer-motion": "^15.0.3",
+    "lenis": "^1.3.32",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "oxlint": "^1.97.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.3"
+  }
+}
+
+================
+File: README.md
+================
+# React + Vite
+
+This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+
+Currently, two official plugins are available:
+
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+
+## React Compiler
+
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+
+## Expanding the Oxlint configuration
+
+If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+
+================
+File: vite.config.js
+================
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import { defineConfig } from 'vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+})
+
+================
+File: src/components/ErrorBoundary.jsx
+================
+import React from 'react'
+
+/**
+ * ErrorBoundary simple: si un hijo lanza (ej. WebGL fallido en CrystalScene),
+ * registra el error en consola y renderiza un fallback visual 3D hecho en CSS puro
+ * para que el resto del portafolio siga visible y nunca quede en negro.
+ */
+export class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props)
+    this.state = { hasError: false, error: null, info: null }
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error }
+  }
+
+  componentDidCatch(error, errorInfo) {
+    console.error('CrystalScene error:', error, errorInfo)
+    this.setState({ info: errorInfo })
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div
+          className="fixed inset-0 z-[1] pointer-events-none overflow-hidden"
+          aria-hidden="true"
+        >
+          {/* Fallback 3D en CSS puro: cubos translúcidos biselados */}
+          <div
+            className="absolute inset-0"
+            style={{
+              perspective: '1200px',
+              transformStyle: 'preserve-3d',
+            }}
+          >
+            {['cian', 'magenta', 'ambar'].map((color, i) => (
+              <div
+                key={color}
+                className="absolute top-1/2 left-1/2 w-32 h-32 -translate-x-1/2 -translate-y-1/2"
+                style={{
+                  transformStyle: 'preserve-3d',
+                  animation: `float${i + 1} 6s ease-in-out infinite`,
+                  transform: `rotateX(${20 + i * 10}deg) rotateY(${30 + i * 15}deg) rotateZ(${10 + i * 20}deg)`,
+                }}
+              >
+                <div
+                  className="absolute inset-0 border border-white/20 rounded-lg"
+                  style={{
+                    background:
+                      color === 'cian'
+                        ? 'linear-gradient(135deg, rgba(86,182,255,0.25), rgba(86,182,255,0.05))'
+                        : color === 'magenta'
+                        ? 'linear-gradient(135deg, rgba(255,79,154,0.25), rgba(255,79,154,0.05))'
+                        : 'linear-gradient(135deg, rgba(255,186,107,0.25), rgba(255,186,107,0.05))',
+                    backdropFilter: 'blur(8px)',
+                    transform: 'translateZ(-60px)',
+                    borderRadius: '12px',
+                    boxShadow:
+                      color === 'cian'
+                        ? '0 0 40px rgba(86,182,255,0.15)'
+                        : color === 'magenta'
+                        ? '0 0 40px rgba(255,79,154,0.15)'
+                        : '0 0 40px rgba(255,186,107,0.15)',
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+          <style>
+            {`
+              @keyframes float1 {
+                0%, 100% { transform: translate(-50%, -50%) rotateX(20deg) rotateY(30deg) rotateZ(10deg); }
+                50% { transform: translate(-50%, -40%) rotateX(20deg) rotateY(30deg) rotateZ(10deg); }
+              }
+              @keyframes float2 {
+                0%, 100% { transform: translate(-50%, -50%) rotateX(30deg) rotateY(45deg) rotateZ(30deg); }
+                50% { transform: translate(-50%, -45%) rotateX(30deg) rotateY(45deg) rotateZ(30deg); }
+              }
+              @keyframes float3 {
+                0%, 100% { transform: translate(-50%, -50%) rotateX(10deg) rotateY(50deg) rotateZ(50deg); }
+                50% { transform: translate(-50%, -55%) rotateX(10deg) rotateY(50deg) rotateZ(50deg); }
+              }
+            `}
+          </style>
+        </div>
+      )
+    }
+
+    return this.props.children
+  }
+}
+
+================
+File: src/data/content.js
+================
+export const BRAND = 'TU MARCA'
+
+export const NAV_LINKS = [
+  { label: 'SERVICIOS', href: '#servicios' },
+  { label: 'PROYECTOS', href: '#proyectos' },
+  { label: 'ENFOQUE', href: '#enfoque' },
+]
+
+export const CONTACT = { label: 'CONTACTO', href: '#contacto' }
+
+export const HERO = {
+  kicker: '01 / INICIO',
+  titleLine1: 'Construyo',
+  rotatingWords: ['Experiencias', 'Interfaces', 'Productos'],
+  valueProposition:
+    'Diseño web moderno, apps interactivas y herramientas digitales a medida para marcas y emprendedores que quieren destacar.',
+}
+
+export const ADN = {
+  kicker: '02 / ADN',
+  microText: 'Dirección de arte · Desarrollo · Identidad digital',
+  title: 'Unir cada pieza con precisión es parte de mi ADN',
+}
+
+export const MANIFIESTO = {
+  kicker: '03 / MANIFIESTO',
+  title:
+    'Diseño sin claridad, código sin velocidad e identidad sin propósito simplemente no funcionan',
+  note:
+    'Cada píxel responde a una decisión. Tipografía, composición y movimiento al servicio del mensaje.',
+}
+
+export const SERVICES = [
+  {
+    number: '01',
+    title: 'ESTRATEGIA & UI',
+    description:
+      'Definimos la arquitectura de información y la interfaz antes de escribir una línea de código.',
+  },
+  {
+    number: '02',
+    title: 'DESARROLLO WEB & APPS',
+    description:
+      'Sitios y aplicaciones rápidos, accesibles y optimizados para cualquier dispositivo.',
+  },
+  {
+    number: '03',
+    title: 'ANIMACIÓN & LANZAMIENTO',
+    description:
+      'Movimiento con propósito y despliegue listo para producción en entornos modernos.',
+  },
+]
+
+export const PROJECTS = [
+  {
+    title: 'Cuadre de Caja',
+    role: 'App web offline + Android',
+    stack: 'Control de ventas y caja',
+    description:
+      'Sistema para puntos de venta que funciona sin conexión y se sincroniza al recuperar cobertura.',
+  },
+  {
+    title: 'Catálogo Web Multitienda',
+    role: 'Catálogo web multitienda',
+    stack: 'Pedidos por WhatsApp y modo claro/oscuro',
+    description:
+      'Plataforma para comercios con varios locales, carrito compartido y temas adaptables.',
+  },
+  {
+    title: 'SoyElBurgos',
+    role: 'Sitio promocional animado',
+    stack: 'Estética glassmorphism',
+    description:
+      'Experiencia visual con efectos de cristal, movimiento sutil y narrativa enfocada.',
+  },
+]
+
+export const TECHNOLOGIES = [
+  'React',
+  'Vite',
+  'Tailwind',
+  'Three.js',
+  'Framer Motion',
+  'Vercel',
+]
+
+export const CAPABILITIES = [
+  'UI/UX',
+  'Frontend',
+  'WebGL',
+  'Branding',
+  'Motion',
+  'Performance',
+]
+
+export const SOCIAL = [
+  { label: 'Instagram', href: 'https://www.instagram.com/c_burgos19/', text: '@c_burgos19' },
+]
+
+export const ABOUT = [
+  {
+    label: 'Diseño editorial',
+    text: 'Sistemas visuales construidos para durar, con criterio curatorial.',
+  },
+  {
+    label: 'Código limpio',
+    text: 'Interfaces rápidas, accesibles y fáciles de mantener en el tiempo.',
+  },
+  {
+    label: 'Movimiento',
+    text: 'Transiciones y efectos 3D que comunican sin distraer del mensaje.',
+  },
+]
+
+export const CONTACT_BLOCK = {
+  kicker: '04 / CONTACTO',
+  title: 'Valoro el detalle + la velocidad + el resultado',
+  text:
+    'Si tienes un proyecto en mente, hablemos. Escríbeme por WhatsApp o por correo y armamos algo juntos.',
+  cta: 'Escribir por WhatsApp',
+  ctaHref: 'https://wa.me/573227228622',
+  email: 'carlosburgosp19@gmail.com',
+  phone: '+57 3227228622',
+  phoneHref: 'tel:+573227228622',
+}
+
+================
+File: src/hooks/useSmoothScroll.jsx
+================
+import { useEffect } from 'react'
+import Lenis from 'lenis'
+
+/** Scroll suave global. Se desactiva si el usuario pide menos movimiento. */
+export function SmoothScrollProvider({ children }) {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    })
+    window.__lenis = lenis
+
+    let rafId = requestAnimationFrame(function loop(time) {
+      lenis.raf(time)
+      rafId = requestAnimationFrame(loop)
+    })
+
+    return () => {
+      cancelAnimationFrame(rafId)
+      lenis.destroy()
+      window.__lenis = null
+    }
+  }, [])
+
+  return children
+}
+
+================
+File: vercel.json
+================
+{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}
+
+================
+File: src/components/AdnSection.jsx
+================
+import { motion } from 'framer-motion'
+import { SquareCursor } from './SquareCursor'
+import { ADN } from '../data/content'
+
+export function AdnSection() {
+  return (
+    <section
+      id="enfoque"
+      className="relative z-10 min-h-[85svh] flex items-center px-6 py-28 scroll-mt-24"
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ ease: [0.22, 1, 0.36, 1], duration: 0.8 }}
+        className="w-full max-w-[1280px] mx-auto grid lg:grid-cols-12 gap-12 items-center"
+      >
+        <div className="lg:col-span-5 hidden lg:block" />
+        <div className="lg:col-span-7">
+          <p className="text-nav-label text-[#ffb829] mb-4">
+            {ADN.kicker}
+          </p>
+          <h2 className="text-heading-1 mb-6">
+            {ADN.title}
+            <SquareCursor className="ml-2" />
+          </h2>
+          <p className="text-body-light text-[#bdbdbd] max-w-[520px]">
+            {ADN.microText}
+          </p>
+        </div>
+      </motion.div>
+    </section>
+  )
+}
+
+================
+File: src/components/Hero.jsx
+================
+import { useState, useEffect } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { HERO, CONTACT_BLOCK } from '../data/content'
+
+export function Hero() {
+  const [wordIndex, setWordIndex] = useState(0)
+  const reduced = useReducedMotion()
+
+  useEffect(() => {
+    if (reduced) return
+    const timer = setInterval(() => {
+      setWordIndex((prev) => (prev + 1) % HERO.rotatingWords.length)
+    }, 2800)
+    return () => clearInterval(timer)
+  }, [reduced])
+
+  const currentWord = HERO.rotatingWords[wordIndex]
+
+  return (
+    <section
+      id="inicio"
+      className="relative z-10 min-h-[100svh] flex items-center px-6 pt-28 pb-24 scroll-mt-24"
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ ease: [0.22, 1, 0.36, 1], duration: 0.8 }}
+        className="w-full max-w-[1280px] mx-auto grid lg:grid-cols-12 gap-12 items-center"
+      >
+        <div className="lg:col-span-6">
+          <h1 className="text-display mb-10">
+            {HERO.titleLine1}
+            <br />
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                className="block text-[#ffffff]"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                key={currentWord}
+              >
+                {currentWord}
+              </motion.span>
+            </AnimatePresence>
+          </h1>
+
+          <p className="text-nav-label text-[#ffb829] mb-4">
+            {HERO.kicker}
+          </p>
+          <p className="text-body-light text-[#ffffff] max-w-[480px] mb-10">
+            {HERO.valueProposition}
+          </p>
+
+          <a
+            href={CONTACT_BLOCK.ctaHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pill-primary"
+          >
+            {CONTACT_BLOCK.cta}
+          </a>
+        </div>
+        <div className="lg:col-span-6 hidden lg:block" />
+      </motion.div>
+    </section>
+  )
+}
+
+================
+File: src/components/ProjectsSection.jsx
+================
+import { motion } from 'framer-motion'
+import { PROJECTS, TECHNOLOGIES, CAPABILITIES } from '../data/content'
+import { SquareCursor } from './SquareCursor'
+
+export function ProjectsSection() {
+  return (
+    <section
+      id="proyectos"
+      className="relative z-10 min-h-[100svh] flex items-center px-6 py-28 scroll-mt-24"
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ ease: [0.22, 1, 0.36, 1], duration: 0.8 }}
+        className="w-full max-w-[1280px] mx-auto"
+      >
+        <div className="max-w-[780px] mb-20">
+          <h2 className="text-heading-2">
+            Un proceso poco convencional genera resultados distintos
+            <SquareCursor className="ml-2" />
+          </h2>
+        </div>
+
+        <div className="space-y-16">
+          {PROJECTS.map((project) => (
+            <motion.div
+              key={project.title}
+              whileHover={{ x: 6 }}
+              transition={{ duration: 0.2 }}
+              className="grid md:grid-cols-12 gap-6 items-start"
+            >
+              <div className="md:col-span-5">
+                <span className="text-[12px] uppercase tracking-[0.025em] text-[#8052ff] block mb-2">
+                  {project.role}
+                </span>
+                <h3 className="text-[27px] font-normal leading-tight text-[#ffffff]">
+                  {project.title}
+                </h3>
+              </div>
+              <div className="md:col-span-7 space-y-2">
+                <p className="text-body-light text-[#bdbdbd] max-w-[520px]">
+                  {project.description}
+                </p>
+                <p className="text-[12px] uppercase tracking-[0.025em] text-[#ffb829]">
+                  {project.stack}
+                </p>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="mt-24">
+          <p className="text-[12px] uppercase tracking-[0.025em] text-[#9a9a9a] mb-8">
+            Tecnologías · Capacidades
+          </p>
+          <div className="flex flex-wrap gap-x-10 gap-y-4">
+            {[...TECHNOLOGIES, ...CAPABILITIES].map((item) => (
+              <span
+                key={item}
+                className="text-[14px] font-semibold uppercase tracking-[0.025em] text-[#9a9a9a] hover:text-[#ffffff] transition-colors"
+              >
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
+      </motion.div>
+    </section>
+  )
+}
+
+================
+File: src/components/ServicesSection.jsx
+================
+import { motion } from 'framer-motion'
+import { SERVICES } from '../data/content'
+
+export function ServicesSection() {
+  return (
+    <section
+      id="servicios"
+      className="relative z-10 min-h-[80svh] flex items-center px-6 py-28 scroll-mt-24"
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ ease: [0.22, 1, 0.36, 1], duration: 0.8 }}
+        className="w-full max-w-[1280px] mx-auto grid md:grid-cols-3 gap-12"
+      >
+        {SERVICES.map((service) => (
+          <motion.div
+            key={service.number}
+            whileHover={{ y: -4 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+            className="space-y-4"
+          >
+            <span className="text-[12px] font-semibold uppercase tracking-[0.025em] text-[#8052ff] block">
+              {service.number} / {service.title}
+            </span>
+            <p className="text-body-light text-[#bdbdbd]">
+              {service.description}
+            </p>
+          </motion.div>
+        ))}
+      </motion.div>
+    </section>
+  )
+}
+
+================
+File: src/App.jsx
+================
+import { lazy, Suspense } from 'react'
+import { MotionConfig } from 'framer-motion'
+import { SmoothScrollProvider } from './hooks/useSmoothScroll.jsx'
+import { FilmGrain } from './components/FilmGrain'
+import { ChromaticVignette } from './components/Vignette'
+import { Navbar } from './components/Navbar'
+import { Hero } from './components/Hero'
+import { AdnSection } from './components/AdnSection'
+import { OpticTransition } from './components/OpticTransition'
+import { ServicesSection } from './components/ServicesSection'
+import { ProjectsSection } from './components/ProjectsSection'
+import { ContactSection } from './components/ContactSection'
+import { ErrorBoundary } from './components/ErrorBoundary'
+
+// La escena 3D (Three.js) se descarga aparte para que el texto cargue antes
+const CrystalScene = lazy(() =>
+  import('./components/CrystalScene').then((m) => ({ default: m.CrystalScene })),
+)
+
+export default function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+    <SmoothScrollProvider>
+      {/* Atmósfera global */}
+      <ChromaticVignette />
+      <FilmGrain />
+
+      {/* Navegación */}
+      <Navbar />
+
+      <main className="relative z-10 min-h-[100svh] bg-transparent">
+        <Hero />
+        <ErrorBoundary>
+          <Suspense fallback={null}>
+            <CrystalScene />
+          </Suspense>
+        </ErrorBoundary>
+        <AdnSection />
+        <OpticTransition />
+        <ServicesSection />
+        <ProjectsSection />
+        <ContactSection />
+      </main>
+    </SmoothScrollProvider>
+    </MotionConfig>
+  )
+}
+
+================
+File: src/index.css
+================
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'PPNeueMontreal', 'Inter', ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Paleta Dala */
+  --color-void: #000000;
+  --color-bone-white: #ffffff;
+  --color-ash-gray: #9a9a9a;
+  --color-silver-mist: #bdbdbd;
+  --color-electric-iris: #8052ff;
+  --color-saffron-spark: #ffb829;
+  --color-deep-verdant: #15846e;
+
+  /* Aliases compatibles */
+  --color-bg-main: #000000;
+  --color-text-main: #ffffff;
+  --color-text-secondary: #9a9a9a;
+  --color-border-fine: transparent;
+
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+}
+
+:root {
+  --color-void: #000000;
+  --color-bone-white: #ffffff;
+  --color-ash-gray: #9a9a9a;
+  --color-silver-mist: #bdbdbd;
+  --color-electric-iris: #8052ff;
+  --color-saffron-spark: #ffb829;
+  --color-deep-verdant: #15846e;
+}
+
+html {
+  scroll-behavior: auto;
+  text-rendering: optimizeLegibility;
+  background: #000000;
+  font-feature-settings: "ss01" on;
+}
+
+body {
+  background-color: #000000;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-weight: 200;
+  margin: 0;
+  overflow-x: hidden;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1, h2, h3, h4, h5, h6, p {
+  margin: 0;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Jerarquía Dala: weight 400 + tracking -0.04em */
+@utility text-display {
+  font-size: clamp(3rem, 7.8vw, 7.0625rem); /* hasta 113px */
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  color: #ffffff;
+}
+
+@utility text-heading-1 {
+  font-size: clamp(2.625rem, 6.2vw, 4.875rem); /* 42px - 78px */
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  color: #ffffff;
+}
+
+@utility text-heading-2 {
+  font-size: clamp(2rem, 4.2vw, 3rem); /* hasta 48px */
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  color: #ffffff;
+}
+
+@utility text-body-light {
+  font-size: 18px;
+  font-weight: 200;
+  line-height: 1.5;
+}
+
+@utility text-nav-label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+@utility pill-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: #8052ff;
+  color: #ffffff;
+  border-radius: 24px;
+  padding: 14.4px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.pill-primary:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+@utility square-cursor {
+  display: inline-block;
+  line-height: 1;
+  color: #8052ff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Barra de scroll mínima sobre vacío negro */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8052ff;
+}
+
+================
+File: src/components/ContactSection.jsx
+================
+import { motion } from 'framer-motion'
+import { SquareCursor } from './SquareCursor'
+import { BRAND, ABOUT, CONTACT_BLOCK, SOCIAL } from '../data/content'
+
+export function ContactSection() {
+  return (
+    <section
+      id="contacto"
+      className="relative z-10 min-h-[85svh] flex items-center px-6 py-28 scroll-mt-24"
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ ease: [0.22, 1, 0.36, 1], duration: 0.8 }}
+        className="w-full max-w-[1280px] mx-auto"
+      >
+        {/* Sobre mí */}
+        <div className="mb-24 grid md:grid-cols-3 gap-12">
+          {ABOUT.map((item) => (
+            <div key={item.label} className="space-y-3">
+              <span className="text-[12px] uppercase tracking-[0.025em] text-[#8052ff] block">
+                {item.label}
+              </span>
+              <p className="text-body-light text-[#bdbdbd]">
+                {item.text}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        {/* Cierre de contacto */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-12">
+          <div className="max-w-[600px]">
+            <p className="text-nav-label text-[#ffb829] mb-4">
+              {CONTACT_BLOCK.kicker}
+            </p>
+            <h2 className="text-heading-2 mb-6">
+              {CONTACT_BLOCK.title}
+              <SquareCursor className="ml-2" />
+            </h2>
+            <p className="text-body-light text-[#bdbdbd] mb-10 max-w-[480px]">
+              {CONTACT_BLOCK.text}
+            </p>
+            <a
+              href={CONTACT_BLOCK.ctaHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pill-primary"
+            >
+              {CONTACT_BLOCK.cta}
+              <span>→</span>
+            </a>
+          </div>
+
+          <div className="flex flex-col lg:items-end text-[14px] text-[#9a9a9a] space-y-2">
+            <a
+              href={`mailto:${CONTACT_BLOCK.email}`}
+              className="hover:text-[#ffb829] transition-colors"
+            >
+              {CONTACT_BLOCK.email}
+            </a>
+            <a
+              href={CONTACT_BLOCK.phoneHref}
+              className="hover:text-[#ffb829] transition-colors"
+            >
+              {CONTACT_BLOCK.phone}
+            </a>
+            <div className="flex gap-6 pt-3">
+              {SOCIAL.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#9a9a9a] hover:text-[#ffffff] transition-colors"
+                >
+                  {s.text || s.label}
+                </a>
+              ))}
+            </div>
+            <p className="text-[12px] uppercase tracking-[0.025em] text-[#9a9a9a] pt-8">
+              © 2026 {BRAND}. Todos los derechos reservados.
+            </p>
+          </div>
+        </div>
+      </motion.div>
+    </section>
+  )
+}
+
+================
+File: src/components/FilmGrain.jsx
+================
+/**
+ * Capa overlay fija con grano/ruido cinematográfico muy sutil.
+ * pointer-events-native: no interfiere con la interacción.
+ * Opacidad ~0.04 sobre toda la pantalla.
+ */
+export function FilmGrain() {
+  return (
+    <svg
+      className="hidden md:block fixed inset-0 w-full h-full pointer-events-none opacity-4 z-[3] mix-blend-overlay"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <filter id="film-grain" x="0" y="0" width="100%" height="100%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.7"
+            numOctaves="3"
+            stitchTiles="stitch"
+          />
+          <feColorMatrix
+            type="matrix"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.5 0"
+          />
+        </filter>
+      </defs>
+      <rect width="100%" height="100%" filter="url(#film-grain)" />
+    </svg>
+  )
+}
+
+================
+File: src/components/OpticTransition.jsx
+================
+import { motion } from 'framer-motion'
+import { SquareCursor } from './SquareCursor'
+import { MANIFIESTO } from '../data/content'
+
+export function OpticTransition() {
+  return (
+    <section
+      id="manifiesto"
+      className="relative z-10 min-h-[85svh] flex items-center px-6 py-28 scroll-mt-24"
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ ease: [0.22, 1, 0.36, 1], duration: 0.8 }}
+        className="w-full max-w-[1280px] mx-auto grid lg:grid-cols-12 gap-12 items-center"
+      >
+        <div className="lg:col-span-7">
+          <p className="text-nav-label text-[#ffb829] mb-6">
+            {MANIFIESTO.kicker}
+          </p>
+          <h2 className="text-heading-1 mb-8">
+            {MANIFIESTO.title}
+            <SquareCursor className="ml-2" />
+          </h2>
+          <p className="text-body-light text-[#bdbdbd] max-w-[520px]">
+            {MANIFIESTO.note}
+          </p>
+        </div>
+        <div className="lg:col-span-5 hidden lg:block" />
+      </motion.div>
+    </section>
+  )
+}
+
+================
+File: index.html
+================
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <title>Carlos Burgos | Diseño y desarrollo web</title>
+    <meta name="description" content="Diseño web, apps interactivas y herramientas digitales a medida para marcas y emprendedores." />
+    <link rel="canonical" href="https://mi-portafolio-3d-two.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mi-portafolio-3d-two.vercel.app/" />
+    <meta property="og:title" content="Carlos Burgos | Diseño y desarrollo web" />
+    <meta property="og:description" content="Diseño web, apps interactivas y herramientas digitales a medida para marcas y emprendedores." />
+    <meta property="og:image" content="https://mi-portafolio-3d-two.vercel.app/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Carlos Burgos | Diseño y desarrollo web" />
+    <meta name="twitter:description" content="Diseño web, apps interactivas y herramientas digitales a medida para marcas y emprendedores." />
+    <meta name="twitter:image" content="https://mi-portafolio-3d-two.vercel.app/og.jpg" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "name": "Carlos Burgos", "url": "https://mi-portafolio-3d-two.vercel.app/", "description": "Diseño web, apps interactivas y herramientas digitales a medida para marcas y emprendedores.", "image": "https://mi-portafolio-3d-two.vercel.app/og.jpg"}</script>
+  </head>
+  <body>
+    <div id="root">
+      <h1>Carlos Burgos: diseño y desarrollo web</h1>
+      <p>Diseño web, apps interactivas y herramientas digitales a medida para marcas y emprendedores.</p>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+
+================
+File: src/components/Navbar.jsx
+================
+import { useCallback, useEffect, useState } from 'react'
+import { Menu, X } from 'lucide-react'
+import { BRAND, NAV_LINKS, CONTACT } from '../data/content'
+import { scrollToSection } from '../lib/scroll'
+import { SoundToggle } from './SoundToggle'
+
+export function Navbar() {
+  const [open, setOpen] = useState(false)
+
+  const goTo = useCallback((href) => {
+    setOpen(false)
+    document.documentElement.style.overflow = ''
+    window.__lenis?.start()
+    scrollToSection(href)
+  }, [])
+
+  useEffect(() => {
+    if (!open) return
+    const desktop = window.matchMedia('(min-width: 768px)')
+    const close = () => setOpen(false)
+    const onKey = (e) => e.key === 'Escape' && close()
+    document.documentElement.style.overflow = 'hidden'
+    window.__lenis?.stop()
+    window.addEventListener('keydown', onKey)
+    desktop.addEventListener('change', close)
+    return () => {
+      document.documentElement.style.overflow = ''
+      window.__lenis?.start()
+      window.removeEventListener('keydown', onKey)
+      desktop.removeEventListener('change', close)
+    }
+  }, [open])
+
+  return (
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-b from-[#000000] via-[#000000]/80 to-transparent">
+      <div className="mx-auto max-w-[1280px] px-6 h-20 flex items-center justify-between">
+        {/* Logo geomÃ©trico triangular */}
+        <button
+          onClick={() => goTo('#')}
+          className="flex items-center gap-3 hover:opacity-80 transition-opacity focus-visible:outline-none"
+          aria-label="Inicio"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#8052ff" />
+                <stop offset="100%" stopColor="#15846e" />
+              </linearGradient>
+            </defs>
+            <polygon points="12,2 22,20 2,20" fill="url(#logoGrad)" />
+          </svg>
+          <span className="text-[14px] font-semibold tracking-[0.025em] uppercase text-[#ffffff]">
+            {BRAND}
+          </span>
+        </button>
+
+        <div className="flex items-center gap-6">
+          <div className="hidden md:flex items-center gap-8">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={(e) => {
+                  e.preventDefault()
+                  goTo(link.href)
+                }}
+                className="text-nav-label text-[#9a9a9a] hover:text-[#ffffff] transition-colors"
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+
+          <SoundToggle />
+
+          <a
+            href={CONTACT.href}
+            onClick={(e) => {
+              e.preventDefault()
+              goTo(CONTACT.href)
+            }}
+            className="hidden md:inline-flex pill-primary"
+          >
+            {CONTACT.label}
+          </a>
+
+          <button
+            onClick={() => setOpen((prev) => !prev)}
+            className="md:hidden p-2 text-[#ffffff] hover:opacity-70 transition-opacity"
+            aria-label={open ? 'Cerrar menÃº' : 'Abrir menÃº'}
+            aria-expanded={open}
+          >
+            {open ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
+          </button>
+        </div>
+      </div>
+
+      {open && (
+        <div
+          className="fixed inset-x-0 top-20 bottom-0 z-[40] bg-[#000000] flex flex-col items-center justify-center gap-10 md:hidden"
+          aria-label="NavegaciÃ³n principal"
+        >
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              onClick={(e) => {
+                e.preventDefault()
+                goTo(link.href)
+              }}
+              className="text-nav-label text-[#9a9a9a] hover:text-[#ffffff] transition-colors"
+            >
+              {link.label}
+            </a>
+          ))}
+          <a
+            href={CONTACT.href}
+            onClick={(e) => {
+              e.preventDefault()
+              goTo(CONTACT.href)
+            }}
+            className="pill-primary"
+          >
+            {CONTACT.label}
+          </a>
+        </div>
+      )}
+    </nav>
+  )
+}
+
+================
+File: src/components/Vignette.jsx
+================
+export function ChromaticVignette() {
+  return (
+    <div
+      className="fixed inset-0 pointer-events-none z-0 bg-[#000000]"
+      aria-hidden="true"
+    />
+  )
+}
+
+================
+File: src/components/CrystalScene.jsx
+================
+import { useEffect, useRef } from 'react'
+
+const REGION_COLORS = [
+  '#ffffff', '#e0e7ff', '#c4b5fd', '#8052ff', '#a855f7', '#e040fb',
+  '#ffb829', '#f97316', '#15846e', '#34d399', '#38bdf8', '#6366f1',
+]
+const COLOR_COUNT = REGION_COLORS.length
+
+// posX / posY / scale / fade ajustados para dejar cada texto 100% libre
+// mode: 0 = Cerebro, 1 = Dispersión, 2 = Bombilla, 3 = Tierra, 4 = Prisma
+const SECTION_CONFIG = [
+  { id: 'inicio', posX: 0.72, posY: 0.50, fade: 1.0, mode: 0, rotY: -0.25, scale: 0.42 },
+  { id: 'enfoque', posX: 0.25, posY: 0.50, fade: 0.95, mode: 0, rotY: 0.55, scale: 0.40 },
+  { id: 'manifiesto', posX: 0.50, posY: 0.50, fade: 0.34, mode: 1, rotY: 0.0, scale: 0.52 },
+  { id: 'servicios', posX: 0.50, posY: 0.44, fade: 0.48, mode: 2, rotY: 0.12, scale: 0.46 },
+  { id: 'proyectos', posX: 0.76, posY: 0.50, fade: 0.52, mode: 3, rotY: 0.0, scale: 0.52 },
+  { id: 'contacto', posX: 0.65, posY: 0.62, fade: 0.78, mode: 4, rotY: 0.18, scale: 0.24 },
+]
+
+const lerp = (a, b, t) => a + (b - a) * t
+
+function generateBrain(count) {
+  const pts = []
+  const pickColor = (x, y) => {
+    if (y > 0.12 && x > 0.05) return Math.random() < 0.65 ? 6 : 7
+    if (x < -0.25 && y < 0.05) return Math.random() < 0.55 ? 1 : 2
+    if (y < -0.22) return Math.random() < 0.6 ? 3 : 4
+    if (x > 0.22 && y < 0.05) return Math.random() < 0.55 ? 5 : 4
+    if (y > 0.05 && x < 0.05) return Math.random() < 0.5 ? 10 : 1
+    return Math.random() < 0.5 ? 3 : 11
+  }
+  const add = (n, fn) => {
+    for (let i = 0; i < n; i++) {
+      const p = fn()
+      pts.push({ x: p.x, y: p.y, z: p.z, c: pickColor(p.x, p.y) })
+    }
+  }
+  add(Math.round(count * 0.78), () => {
+    const theta = Math.random() * Math.PI * 2
+    const outline = Math.random() < 0.78
+    const radial = outline ? 0.87 + Math.random() * 0.13 : Math.pow(Math.random(), 0.52) * 0.87
+    let x = Math.cos(theta) * 0.94
+    let y = Math.sin(theta) * 0.66 - 0.1
+    if (y > 0.2) y = 0.2 + (y - 0.2) * 0.28
+    if (x < -0.5) x *= 0.92
+    if (x > 0.25 && y > -0.25) x *= 1.03
+    y -= Math.exp(-Math.pow((x + 0.08) / 0.24, 2)) * (y > 0.05 ? 0.09 : 0)
+    const fold = 1 + 0.03 * Math.sin(theta * 10 + x * 3) * Math.cos(y * 7)
+    x *= radial * fold
+    y *= radial * fold
+    const side = Math.random() < 0.5 ? -1 : 1
+    const zShell = Math.sqrt(Math.max(0.04, 1 - (x * x) / 1.08 - (y * y) / 0.78))
+    return { x, y, z: side * (0.1 + zShell * 0.42 * (0.5 + Math.random() * 0.5)) }
+  })
+  add(Math.round(count * 0.14), () => {
+    const u = Math.random() * Math.PI * 2
+    const v = Math.acos(2 * Math.random() - 1)
+    const r = Math.random() < 0.82 ? 0.86 + Math.random() * 0.14 : Math.pow(Math.random(), 0.5) * 0.86
+    const stripe = 1 + 0.035 * Math.sin(Math.sin(v) * 18)
+    return {
+      x: 0.45 + Math.sin(v) * Math.cos(u) * 0.29 * r * stripe,
+      y: 0.3 + Math.sin(v) * Math.sin(u) * 0.19 * r * stripe,
+      z: Math.cos(v) * 0.27 * r,
+    }
+  })
+  add(count - pts.length, () => {
+    const h = Math.random()
+    const a = Math.random() * Math.PI * 2
+    const rad = 0.095 - h * 0.025 + (h < 0.3 ? 0.022 : 0)
+    return { x: 0.12 + h * 0.14 + Math.cos(a) * rad, y: 0.26 + h * 0.48, z: Math.sin(a) * rad }
+  })
+  return pts.slice(0, count)
+}
+
+function generateScatter(count) {
+  return Array.from({ length: count }, () => ({
+    x: (Math.random() - 0.5) * 4.2,
+    y: (Math.random() - 0.5) * 2.6,
+    z: (Math.random() - 0.5) * 2.2,
+    c: Math.floor(Math.random() * COLOR_COUNT),
+  }))
+}
+
+function generateLightbulb(count) {
+  const pts = []
+  const bulbCount = Math.round(count * 0.78)
+  const baseCount = count - bulbCount
+  for (let i = 0; i < bulbCount; i++) {
+    const t = Math.random()
+    const angle = Math.random() * Math.PI * 2
+    let r, y
+    if (t < 0.72) {
+      const phi = (t / 0.72) * Math.PI * 0.78
+      r = Math.sin(phi) * 0.64
+      y = -0.34 - Math.cos(phi) * 0.62
+    } else {
+      const nt = (t - 0.72) / 0.28
+      r = lerp(0.41, 0.24, nt)
+      y = lerp(0.14, 0.56, nt)
+    }
+    const shell = Math.random() < 0.85 ? 0.92 + Math.random() * 0.08 : Math.pow(Math.random(), 0.5) * 0.92
+    const c = y < -0.35 ? (Math.random() < 0.6 ? 1 : 0) : y < 0.1 ? (Math.random() < 0.5 ? 2 : 3) : Math.random() < 0.55 ? 4 : 6
+    pts.push({ x: Math.cos(angle) * r * shell, y, z: Math.sin(angle) * r * shell, c })
+  }
+  for (let i = 0; i < baseCount; i++) {
+    const h = i / Math.max(1, baseCount)
+    const angle = Math.random() * Math.PI * 2
+    const groove = 1 + 0.08 * Math.sin(h * Math.PI * 7)
+    const r = (h > 0.8 ? lerp(0.22, 0.08, (h - 0.8) / 0.2) : 0.23) * groove
+    pts.push({ x: Math.cos(angle) * r, y: 0.58 + h * 0.34, z: Math.sin(angle) * r, c: Math.random() < 0.6 ? 6 : 7 })
+  }
+  return pts.slice(0, count)
+}
+
+function isLand(lat, lon) {
+  if (lat < -68) return 'ice'
+  if (lat > 62 && lon > -62 && lon < -18) return 'ice'
+  if (lat > 52 && lat < 71 && lon > -162 && lon < -62) return 'land'
+  if (lat > 30 && lat <= 52 && lon > -125 && lon < -68) return 'land'
+  if (lat > 14 && lat <= 30 && lon > -114 && lon < -84) return 'land'
+  if (lat > 8 && lat <= 16 && lon > -86 && lon < -76) return 'land'
+  if (lat > -8 && lat <= 11 && lon > -79 && lon < -36) return 'land'
+  if (lat > -26 && lat <= -8 && lon > -76 && lon < -38) return 'land'
+  if (lat > -55 && lat <= -26 && lon > -74 && lon < -55 - (Math.abs(lat) - 26) * 0.36) return 'land'
+  if (lat > 36 && lat < 70 && lon > -10 && lon < 38 && !(lat > 54 && lat < 60 && lon > 8 && lon < 20)) return 'land'
+  if (lat > 12 && lat <= 36 && lon > -17 && lon < 48) return 'land'
+  if (lat > -8 && lat <= 12 && lon > 9 && lon < 50) return 'land'
+  if (lat > -35 && lat <= -8 && lon > 14 && lon < 38) return 'land'
+  if (lat > 42 && lat < 73 && lon >= 38 && lon < 168) return 'land'
+  if (lat > 20 && lat <= 42 && lon > 42 && lon < 126) return 'land'
+  if (lat > 8 && lat <= 22 && lon > 72 && lon < 107) return 'land'
+  if (lat > 28 && lat < 46 && lon >= 126 && lon < 146) return 'land'
+  if (lat > -39 && lat < -12 && lon > 113 && lon < 153) return 'land'
+  return 'ocean'
+}
+
+function generateEarth(count) {
+  const pts = []
+  const R = 0.92
+  const cosT = Math.cos(0.24)
+  const sinT = Math.sin(0.24)
+  const rows = 46
+  for (let rIdx = 0; rIdx < rows; rIdx++) {
+    const lat = -82 + (rIdx / (rows - 1)) * 164
+    const cols = Math.max(8, Math.round(Math.cos((lat * Math.PI) / 180) * 102))
+    for (let cIdx = 0; cIdx < cols; cIdx++) {
+      const lon = -180 + (cIdx / cols) * 360
+      const region = isLand(lat, lon)
+      if (region === 'ocean' && Math.random() > 0.04) continue
+      const phi = ((90 - lat) * Math.PI) / 180
+      const theta = ((lon + 115) * Math.PI) / 180
+      const rx = -R * Math.sin(phi) * Math.cos(theta)
+      const ry = R * Math.cos(phi)
+      const rz = R * Math.sin(phi) * Math.sin(theta)
+      let c = 10
+      if (region === 'ice') c = 0
+      else if (region === 'ocean') c = 11
+      else if (lon < -30) c = lat > 12 ? 6 : 8
+      else if (lat > 35 && lon < 40) c = 3
+      else if (lat < 35 && lon < 50) c = 6
+      else c = Math.random() < 0.5 ? 5 : 9
+      pts.push({ x: rx * cosT - ry * sinT, y: rx * sinT + ry * cosT, z: rz, c })
+    }
+  }
+  if (pts.length > count) {
+    const step = pts.length / count
+    return Array.from({ length: count }, (_, i) => pts[Math.floor(i * step)])
+  }
+  while (pts.length < count) {
+    const src = pts[Math.floor(Math.random() * pts.length)]
+    pts.push({ x: src.x + (Math.random() - 0.5) * 0.02, y: src.y + (Math.random() - 0.5) * 0.02, z: src.z + (Math.random() - 0.5) * 0.02, c: src.c })
+  }
+  return pts
+}
+
+function generatePrism(count) {
+  return Array.from({ length: count }, (_, i) => {
+    const half = i % 2 === 0 ? -1 : 1
+    const u = Math.random()
+    const v = Math.random() * u
+    const y = lerp(-0.78, 0.78, u)
+    const x = half * (0.04 + v * 0.72)
+    const z = (Math.random() - 0.5) * 0.28 * (1 - Math.abs(y) * 0.5)
+    return { x, y, z, c: half < 0 ? (y > 0 ? 6 : 7) : y > 0 ? 3 : 10 }
+  })
+}
+
+// 1 cos + 1 sin por triángulo (3x más rápido en móvil y PC)
+const S3_HALF = 0.8660254
+function traceTriangle(ctx, x, y, size, angle) {
+  const ca = Math.cos(angle) * size
+  const sa = Math.sin(angle) * size
+  const hCa = ca * 0.5
+  const hSa = sa * 0.5
+  const sCa = ca * S3_HALF
+  const sSa = sa * S3_HALF
+  ctx.moveTo(x + sa, y - ca)
+  ctx.lineTo(x + sCa - hSa, y + sSa + hCa)
+  ctx.lineTo(x - sCa - hSa, y - sSa + hCa)
+  ctx.closePath()
+}
+
+export function CrystalScene() {
+  const canvasRef = useRef(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d', { alpha: true })
+    if (!ctx) return
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const isTouch = window.matchMedia('(pointer: coarse)').matches
+    const lowEnd = isTouch || (navigator.hardwareConcurrency || 4) <= 4
+    let rafId = null
+    let hidden = document.hidden
+    let width = window.innerWidth
+    let height = window.innerHeight
+    const dpr = Math.min(window.devicePixelRatio || 1, isTouch ? 1.25 : 1.5)
+
+    const setSize = () => {
+      width = window.innerWidth
+      height = window.innerHeight
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
+      canvas.style.width = `${width}px`
+      canvas.style.height = `${height}px`
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
+    setSize()
+
+    const isMobile = width < 768
+    const count = isMobile ? 700 : lowEnd ? 1200 : 1800
+    const ambientCount = isMobile ? 28 : 65
+
+    const shapes = [
+      generateBrain(count),
+      generateScatter(count),
+      generateLightbulb(count),
+      generateEarth(count),
+      generatePrism(count),
+    ]
+
+    const particles = Array.from({ length: count }, (_, i) => ({
+      x: shapes[0][i].x,
+      y: shapes[0][i].y,
+      z: shapes[0][i].z,
+      ox: 0,
+      oy: 0,
+      vx: 0,
+      vy: 0,
+      size: (isMobile ? 1.65 : 1.35) + Math.random() * 1.75,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.012,
+      phase: Math.random() * Math.PI * 2,
+    }))
+
+    const ambient = Array.from({ length: ambientCount }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.0001,
+      vy: (Math.random() - 0.5) * 0.0001,
+      size: 2.2 + Math.random() * 3.2,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.006,
+      c: i % COLOR_COUNT,
+    }))
+
+    const backBuckets = Array.from({ length: COLOR_COUNT }, () => [])
+    const frontBuckets = Array.from({ length: COLOR_COUNT }, () => [])
+    const popBucket = []
+    const ambientBuckets = Array.from({ length: COLOR_COUNT }, () => [])
+
+    // Detectar sección solo al hacer scroll/resize (cero layout thrashing por frame)
+    let activeConfig = SECTION_CONFIG[0]
+    let scrollTicking = false
+    const updateActiveSection = () => {
+      scrollTicking = false
+      const midY = height * 0.5
+      let best = SECTION_CONFIG[0]
+      let bestDist = Infinity
+      for (let i = 0; i < SECTION_CONFIG.length; i++) {
+        const cfg = SECTION_CONFIG[i]
+        const el = document.getElementById(cfg.id)
+        if (!el) continue
+        const rect = el.getBoundingClientRect()
+        const dist = Math.abs(rect.top + rect.height * 0.5 - midY)
+        if (dist < bestDist) {
+          bestDist = dist
+          best = cfg
+        }
+      }
+      activeConfig = best
+    }
+    const onScroll = () => {
+      if (!scrollTicking) {
+        scrollTicking = true
+        requestAnimationFrame(updateActiveSection)
+      }
+    }
+    updateActiveSection()
+
+    let t = 0
+    let curPosX = 0.72
+    let curPosY = 0.5
+    let curFade = 1.0
+    let curRotY = -0.25
+    let curScale = 0.42
+    const mouse = { x: -9999, y: -9999, nx: 0, ny: 0, active: false }
+
+    const onMove = (e) => {
+      mouse.x = e.clientX
+      mouse.y = e.clientY
+      mouse.nx = (e.clientX / Math.max(1, width)) * 2 - 1
+      mouse.ny = (e.clientY / Math.max(1, height)) * 2 - 1
+      mouse.active = true
+    }
+    const onLeave = () => {
+      mouse.active = false
+      mouse.x = -9999
+      mouse.y = -9999
+    }
+    const onResize = () => {
+      setSize()
+      updateActiveSection()
+    }
+    const onVisibility = () => {
+      hidden = document.hidden
+      if (!hidden && !reduced && !rafId) rafId = requestAnimationFrame(render)
+    }
+
+    const render = () => {
+      rafId = null
+      if (hidden) return
+
+      ctx.clearRect(0, 0, width, height)
+      if (!reduced) t += 0.0028
+
+      const active = activeConfig
+      const targetShape = shapes[active.mode]
+      const compact = width < 768
+
+      curPosX = lerp(curPosX, compact ? 0.5 : active.posX, 0.07)
+      curPosY = lerp(curPosY, compact ? 0.68 : active.posY, 0.07)
+      curFade = lerp(curFade, compact ? Math.min(active.fade, 0.42) : active.fade, 0.07)
+      curRotY = lerp(curRotY, active.rotY, 0.06)
+      curScale = lerp(curScale, compact ? Math.min(active.scale, 0.46) : active.scale, 0.06)
+
+      const targetCx = width * curPosX
+      const cy = height * curPosY
+      const scale = Math.min(width, height) * curScale
+
+      const rotY = curRotY + Math.sin(t * 0.7) * 0.06 + (isTouch ? 0 : mouse.nx * 0.2)
+      const rotX = 0.06 + Math.sin(t * 0.5) * 0.04 + (isTouch ? 0 : mouse.ny * 0.12)
+      const cosY = Math.cos(rotY)
+      const sinY = Math.sin(rotY)
+      const cosX = Math.cos(rotX)
+      const sinX = Math.sin(rotX)
+
+      const repulseRadius = isTouch ? 0 : 115
+      const repulseRadiusSq = repulseRadius * repulseRadius
+
+      for (let c = 0; c < COLOR_COUNT; c++) {
+        backBuckets[c].length = 0
+        frontBuckets[c].length = 0
+        ambientBuckets[c].length = 0
+      }
+      popBucket.length = 0
+
+      for (let i = 0; i < ambientCount; i++) {
+        const a = ambient[i]
+        if (!reduced) {
+          a.x = (a.x + a.vx + 1) % 1
+          a.y = (a.y + a.vy + 1) % 1
+          a.angle += a.spin
+        }
+        ambientBuckets[a.c].push(a.x * width, a.y * height, a.size, a.angle)
+      }
+
+      const step = active.mode === 1 ? 3 : 1
+      for (let i = 0; i < count; i += step) {
+        const p = particles[i]
+        const tgt = targetShape[i]
+
+        p.x += (tgt.x - p.x) * 0.08
+        p.y += (tgt.y - p.y) * 0.08
+        p.z += (tgt.z - p.z) * 0.08
+
+        const x0 = p.x
+        const y0 = p.y
+        const z0 = p.z
+
+        const x1 = x0 * cosY - z0 * sinY
+        const z1 = x0 * sinY + z0 * cosY
+        const y2 = y0 * cosX - z1 * sinX
+        const z2 = y0 * sinX + z1 * cosX
+
+        const depth = 2.6 / (2.6 + z2)
+        const baseX = targetCx + x1 * scale * depth
+        const baseY = cy + y2 * scale * depth
+
+        let popFactor = 0
+        if (!isTouch && mouse.active && !reduced) {
+          const dx = baseX + p.ox - mouse.x
+          const dy = baseY + p.oy - mouse.y
+          const distSq = dx * dx + dy * dy
+          if (distSq < repulseRadiusSq && distSq > 0.01) {
+            const dist = Math.sqrt(distSq)
+            popFactor = 1 - dist / repulseRadius
+            const force = popFactor * 2.0
+            p.vx += (dx / dist) * force
+            p.vy += (dy / dist) * force
+          }
+        }
+
+        if (!isTouch) {
+          p.vx += -p.ox * 0.06
+          p.vy += -p.oy * 0.06
+          p.vx *= 0.84
+          p.vy *= 0.84
+          p.ox += p.vx
+          p.oy += p.vy
+        }
+
+        if (!reduced) p.angle += p.spin
+
+        const sx = baseX + p.ox
+        const sy = baseY + p.oy
+        const sz = p.size * depth * (1 + popFactor * 1.65)
+
+        if (popFactor > 0.32) popBucket.push(sx, sy, sz, p.angle)
+        else (z2 > 0 ? backBuckets[tgt.c] : frontBuckets[tgt.c]).push(sx, sy, sz, p.angle)
+      }
+
+      ctx.lineWidth = 1.05
+      const drawBuckets = (buckets, alpha) => {
+        ctx.globalAlpha = alpha
+        for (let c = 0; c < COLOR_COUNT; c++) {
+          const list = buckets[c]
+          if (!list.length) continue
+          ctx.strokeStyle = REGION_COLORS[c]
+          ctx.beginPath()
+          for (let j = 0; j < list.length; j += 4) {
+            traceTriangle(ctx, list[j], list[j + 1], list[j + 2], list[j + 3])
+          }
+          ctx.stroke()
+        }
+      }
+
+      drawBuckets(ambientBuckets, 0.16)
+      drawBuckets(backBuckets, Math.max(0.08, 0.3 * curFade))
+      drawBuckets(frontBuckets, Math.max(0.14, 0.92 * curFade))
+
+      if (popBucket.length) {
+        ctx.globalAlpha = Math.min(1, 0.95 * curFade + 0.1)
+        ctx.strokeStyle = '#ffffff'
+        ctx.lineWidth = 1.25
+        ctx.beginPath()
+        for (let j = 0; j < popBucket.length; j += 4) {
+          traceTriangle(ctx, popBucket[j], popBucket[j + 1], popBucket[j + 2], popBucket[j + 3])
+        }
+        ctx.stroke()
+      }
+
+      ctx.globalAlpha = 1
+      if (!reduced) rafId = requestAnimationFrame(render)
+    }
+
+    window.addEventListener('resize', onResize, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
+    if (!isTouch) {
+      window.addEventListener('mousemove', onMove, { passive: true })
+      window.addEventListener('mouseleave', onLeave)
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    rafId = requestAnimationFrame(render)
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId)
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('mouseleave', onLeave)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [])
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="fixed inset-0 z-[1] pointer-events-none"
+      aria-hidden="true"
+    />
+  )
+}
+
+
+
+
+
+================================================================
+End of Codebase
+================================================================
